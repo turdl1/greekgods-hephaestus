@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "ichor",
+  "ingredient": "greekgods:ichor_ore",
+  "result": { "id": "greekgods:ichor" },
+  "experience": 1.0,
+  "cookingtime": 200
+}

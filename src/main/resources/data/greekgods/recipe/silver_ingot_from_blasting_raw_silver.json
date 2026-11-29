@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "silver_ingot",
+  "ingredient": "greekgods:raw_silver",
+  "result": { "id": "greekgods:silver_ingot" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

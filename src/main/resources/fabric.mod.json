@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "greekgods",
+  "version": "${version}",
+  "name": "Greek Gods: Hephaestus Prototype",
+  "description": "Phase 1 of a Greek paganism mod. Implements Hephaestus's full divine progression, metallurgy, and forge systems. Other gods intentionally not implemented yet.",
+  "authors": ["you"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/greekgods/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.greekgods.mod.GreekGodsMod"],
+    "client": ["com.greekgods.mod.client.GreekGodsModClient"]
+  },
+  "mixins": ["greekgods.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "greekgods:copper_arrowhead",
+    "minecraft:stick",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "greekgods:copper_arrow",
+    "count": 4
+  }
+}

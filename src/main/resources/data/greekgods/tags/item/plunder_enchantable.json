@@ -1,0 +1,7 @@
+{
+  "_comment": "Section 29: Plunder works on tools and weapons.",
+  "values": [
+    "#minecraft:enchantable/mining",
+    "#minecraft:enchantable/sword"
+  ]
+}

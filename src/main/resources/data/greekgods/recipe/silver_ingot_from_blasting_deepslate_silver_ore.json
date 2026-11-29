@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "silver_ingot",
+  "ingredient": "greekgods:deepslate_silver_ore",
+  "result": { "id": "greekgods:silver_ingot" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

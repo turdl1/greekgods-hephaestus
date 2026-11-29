@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "greekgods:electrum_sword"
+  },
+  "key": {
+    "I": "greekgods:electrum_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " I ",
+    " I ",
+    " S "
+  ]
+}

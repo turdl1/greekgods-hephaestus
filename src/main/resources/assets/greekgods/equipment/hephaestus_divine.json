@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid_leggings": [
+      {
+        "texture": "greekgods:hephaestus_divine"
+      }
+    ],
+    "humanoid": [
+      {
+        "texture": "greekgods:hephaestus_divine"
+      }
+    ]
+  }
+}

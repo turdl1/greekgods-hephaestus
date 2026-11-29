@@ -1,0 +1,10 @@
+{
+  "_comment": "Section 7: Ichor-infused Iron Armor + Divine Shard -> Hephaestus Divine Armor (boots). Uses the same ichor_forging_template as the plain Ichor Forging recipes to satisfy the Smithing Table's fixed 3-slot layout.",
+  "type": "minecraft:smithing_transform",
+  "template": "greekgods:ichor_forging_template",
+  "base": "minecraft:iron_boots",
+  "addition": "greekgods:divine_shard_hephaestus",
+  "result": {
+    "id": "greekgods:hephaestus_divine_boots"
+  }
+}

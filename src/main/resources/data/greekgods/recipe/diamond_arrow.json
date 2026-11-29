@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "greekgods:diamond_arrowhead",
+    "minecraft:stick",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "greekgods:diamond_arrow",
+    "count": 4
+  }
+}

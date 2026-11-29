@@ -1,0 +1,12 @@
+{
+  "_comment": "Section 30: Bulwark. Its shield damage-reduction effect is not implemented yet.",
+  "description": { "translate": "enchantment.greekgods.bulwark" },
+  "supported_items": "#minecraft:enchantable/sword",
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": { "base": 10, "per_level_above_first": 8 },
+  "max_cost": { "base": 50, "per_level_above_first": 8 },
+  "anvil_cost": 4,
+  "slots": ["mainhand", "offhand"],
+  "effects": {}
+}

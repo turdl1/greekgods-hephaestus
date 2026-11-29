@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "greekgods:fine_silver_ingot",
+    "greekgods:fine_silver_ingot",
+    "greekgods:fine_silver_ingot"
+  ],
+  "result": {
+    "id": "greekgods:silver_arrowhead",
+    "count": 4
+  }
+}

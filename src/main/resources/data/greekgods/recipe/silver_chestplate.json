@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "greekgods:silver_chestplate"
+  },
+  "key": {
+    "I": "greekgods:silver_ingot"
+  },
+  "pattern": [
+    "I I",
+    "III",
+    "III"
+  ]
+}

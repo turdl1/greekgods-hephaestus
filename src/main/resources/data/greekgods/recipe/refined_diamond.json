@@ -1,0 +1,15 @@
+{
+  "type": "greekgods:alloy_forging",
+  "_comment": "Section 21: 4 Diamond + 1 Aqua Fortis -> 4 Refined Diamond.",
+  "grid_ingredients": [
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:diamond"
+  ],
+  "refining_agent": "greekgods:aqua_fortis",
+  "refining_agent_count": 1,
+  "processing_time_ticks": 200,
+  "fuel_ticks_required": 200,
+  "output": { "id": "greekgods:refined_diamond", "count": 4 }
+}

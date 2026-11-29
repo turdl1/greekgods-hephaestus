@@ -1,0 +1,13 @@
+{
+  "values": [
+    "greekgods:copper_arrow",
+    "greekgods:bronze_arrow",
+    "greekgods:iron_arrow",
+    "greekgods:steel_arrow",
+    "greekgods:silver_arrow",
+    "greekgods:electrum_arrow",
+    "greekgods:diamond_arrow",
+    "greekgods:netherite_arrow"
+  ],
+  "replace": false
+}

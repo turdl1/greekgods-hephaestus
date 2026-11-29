@@ -1,0 +1,17 @@
+{
+  "type": "greekgods:alloy_forging",
+  "_comment": "Section 13: 3 Copper Ingots + 1 Zinc Ingot -> 4 Bronze Ingots.",
+  "grid_ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "greekgods:zinc_ingot"
+  ],
+  "refining_agent_count": 0,
+  "processing_time_ticks": 100,
+  "fuel_ticks_required": 100,
+  "output": {
+    "count": 4,
+    "id": "greekgods:bronze_ingot"
+  }
+}

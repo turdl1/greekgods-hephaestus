@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "greekgods:netherite_arrowhead",
+    "minecraft:stick",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "greekgods:netherite_arrow",
+    "count": 4
+  }
+}

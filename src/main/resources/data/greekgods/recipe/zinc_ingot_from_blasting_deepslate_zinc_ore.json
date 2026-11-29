@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "zinc_ingot",
+  "ingredient": "greekgods:deepslate_zinc_ore",
+  "result": { "id": "greekgods:zinc_ingot" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

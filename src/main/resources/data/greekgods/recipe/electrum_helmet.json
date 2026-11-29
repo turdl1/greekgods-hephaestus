@@ -1,0 +1,14 @@
+{
+  "key": {
+    "I": "greekgods:electrum_ingot"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "I I"
+  ],
+  "result": {
+    "id": "greekgods:electrum_helmet",
+    "count": 1
+  }
+}

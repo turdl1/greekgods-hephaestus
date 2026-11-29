@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "greekgods:copper_helmet"
+  },
+  "key": {
+    "I": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "III",
+    "I I"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "greekgods:monster_essence"
+  ],
+  "result": { "id": "greekgods:monster_book", "count": 1 }
+}

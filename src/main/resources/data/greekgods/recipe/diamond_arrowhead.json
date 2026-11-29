@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "greekgods:refined_diamond",
+    "greekgods:refined_diamond",
+    "greekgods:refined_diamond"
+  ],
+  "result": {
+    "id": "greekgods:diamond_arrowhead",
+    "count": 4
+  }
+}

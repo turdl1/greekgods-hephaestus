@@ -1,1 +1,7 @@
-*.jar
+.gradle/
+build/
+run/
+run-server/
+/*.jar
+.idea/
+out/

@@ -1,0 +1,15 @@
+{
+  "type": "greekgods:alloy_forging",
+  "_comment": "Section 18: 4 Silver + 1 Aqua Fortis -> 4 Fine Silver. Only Fine Silver is usable for equipment; there is no normal Silver equipment tier.",
+  "grid_ingredients": [
+    "greekgods:silver_ingot",
+    "greekgods:silver_ingot",
+    "greekgods:silver_ingot",
+    "greekgods:silver_ingot"
+  ],
+  "refining_agent": "greekgods:aqua_fortis",
+  "refining_agent_count": 1,
+  "processing_time_ticks": 160,
+  "fuel_ticks_required": 160,
+  "output": { "id": "greekgods:fine_silver_ingot", "count": 4 }
+}

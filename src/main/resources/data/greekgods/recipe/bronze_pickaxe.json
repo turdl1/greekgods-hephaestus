@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "greekgods:bronze_pickaxe"
+  },
+  "key": {
+    "I": "greekgods:bronze_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "III",
+    " S ",
+    " S "
+  ]
+}

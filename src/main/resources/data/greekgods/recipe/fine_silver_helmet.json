@@ -1,0 +1,14 @@
+{
+  "key": {
+    "I": "greekgods:fine_silver_ingot"
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "I I"
+  ],
+  "result": {
+    "id": "greekgods:fine_silver_helmet",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid_leggings": [
+      {
+        "texture": "greekgods:silver"
+      }
+    ],
+    "humanoid": [
+      {
+        "texture": "greekgods:silver"
+      }
+    ]
+  }
+}

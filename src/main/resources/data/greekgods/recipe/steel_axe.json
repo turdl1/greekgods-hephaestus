@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "greekgods:steel_axe"
+  },
+  "key": {
+    "I": "greekgods:steel_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "II ",
+    "IS ",
+    " S "
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "greekgods:alloy_forging",
+  "_comment": "Section 22: 'The exact Netherite refining recipe is not finalized yet' - this is a clearly-editable TODO(config) placeholder using Blaze Powder as the preferred refining agent, exactly as instructed. Ancient Debris being easier to obtain is a loot-table/worldgen change, not a recipe change - see README.",
+  "grid_ingredients": [
+    "minecraft:ancient_debris",
+    "minecraft:ancient_debris",
+    "minecraft:ancient_debris",
+    "minecraft:ancient_debris"
+  ],
+  "refining_agent": "minecraft:blaze_powder",
+  "refining_agent_count": 2,
+  "processing_time_ticks": 240,
+  "fuel_ticks_required": 240,
+  "output": { "id": "minecraft:netherite_ingot", "count": 4 }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "greekgods:alloy_forging",
+  "_comment": "Section 20: Electrum = Gold + Fine Silver. TODO(config): exact ratio explicitly NOT finalized by the spec - this 2:2->4 ratio is a placeholder. Change grid_ingredients/output count freely; nothing else needs to change.",
+  "grid_ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "greekgods:fine_silver_ingot",
+    "greekgods:fine_silver_ingot"
+  ],
+  "refining_agent": "#greekgods:refining_agents",
+  "refining_agent_count": 1,
+  "processing_time_ticks": 180,
+  "fuel_ticks_required": 180,
+  "output": { "id": "greekgods:electrum_ingot", "count": 4 }
+}

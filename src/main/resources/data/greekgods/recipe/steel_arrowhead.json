@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "greekgods:steel_ingot",
+    "greekgods:steel_ingot",
+    "greekgods:steel_ingot"
+  ],
+  "result": {
+    "id": "greekgods:steel_arrowhead",
+    "count": 4
+  }
+}

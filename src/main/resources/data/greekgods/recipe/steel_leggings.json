@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "greekgods:steel_leggings"
+  },
+  "key": {
+    "I": "greekgods:steel_ingot"
+  },
+  "pattern": [
+    "III",
+    "I I",
+    "I I"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "_comment": "Section 16: Sandstone -> Stonecutter -> 4 Limestone.",
+  "ingredient": "minecraft:sandstone",
+  "result": { "id": "greekgods:limestone", "count": 4 }
+}

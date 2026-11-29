@@ -1,0 +1,10 @@
+{
+  "_comment": "Section 8: Divine pickaxe - crafted from an Ichor-infused Iron pickaxe + Divine Shard.",
+  "type": "minecraft:smithing_transform",
+  "template": "greekgods:ichor_forging_template",
+  "base": "minecraft:iron_pickaxe",
+  "addition": "greekgods:divine_shard_hephaestus",
+  "result": {
+    "id": "greekgods:hephaestus_divine_pickaxe"
+  }
+}

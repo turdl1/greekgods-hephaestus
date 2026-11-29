@@ -1,0 +1,10 @@
+{
+  "_comment": "Section 8: Divine sword - crafted from an Ichor-infused Iron sword + Divine Shard.",
+  "type": "minecraft:smithing_transform",
+  "template": "greekgods:ichor_forging_template",
+  "base": "minecraft:iron_sword",
+  "addition": "greekgods:divine_shard_hephaestus",
+  "result": {
+    "id": "greekgods:hephaestus_divine_sword"
+  }
+}

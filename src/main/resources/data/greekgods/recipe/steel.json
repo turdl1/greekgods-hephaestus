@@ -1,0 +1,19 @@
+{
+  "type": "greekgods:alloy_forging",
+  "_comment": "Section 17: 4 Iron + 1 Coal/Charcoal (grid) + 1 Limestone (Refining Agent slot) -> 4 Steel. No Steel Billet intermediate, per spec.",
+  "grid_ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "#minecraft:coals"
+  ],
+  "refining_agent": "greekgods:limestone",
+  "refining_agent_count": 1,
+  "processing_time_ticks": 160,
+  "fuel_ticks_required": 160,
+  "output": {
+    "count": 4,
+    "id": "greekgods:steel_ingot"
+  }
+}

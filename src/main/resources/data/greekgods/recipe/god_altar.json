@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "_comment": "Section 1: 'crafted using a recipe that is easy to modify later.' Kept as a plain shaped recipe with common early-game materials so it's obtainable at the very start; adjust freely.",
+  "pattern": [
+    "SSS",
+    "SDS",
+    "OOO"
+  ],
+  "key": {
+    "S": "minecraft:stone_bricks",
+    "D": "minecraft:diamond",
+    "O": "minecraft:obsidian"
+  },
+  "result": { "id": "greekgods:god_altar" }
+}

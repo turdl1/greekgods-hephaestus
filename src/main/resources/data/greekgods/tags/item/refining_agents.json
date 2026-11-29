@@ -1,0 +1,8 @@
+{
+  "_comment": "Section 14/16/18/22: items usable in the Alloy Forge's separate Refining Agent slot. Add new agents here - no Java changes needed.",
+  "values": [
+    "greekgods:limestone",
+    "greekgods:aqua_fortis",
+    "minecraft:blaze_powder"
+  ]
+}
