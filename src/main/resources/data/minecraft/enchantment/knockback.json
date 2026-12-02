@@ -1,0 +1,12 @@
+{
+  "description": { "translate": "enchantment.minecraft.knockback" },
+  
+  "supported_items": "#greekgods:enchantable/knockback",
+  "weight": 5,
+  "max_level": 5,
+  "min_cost": { "base": 1, "per_level_above_first": 7 },
+  "max_cost": { "base": 51, "per_level_above_first": 7 },
+  "anvil_cost": 2,
+  "slots": ["mainhand"],
+  "effects": { "minecraft:knockback": [ { "effect": { "type": "minecraft:add", "value": { "type": "minecraft:linear", "base": 0.32, "per_level_above_first": 0.32 } } } ] }
+}

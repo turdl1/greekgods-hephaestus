@@ -39,8 +39,29 @@ public final class ModItems {
    public static final Item MONSTER_ESSENCE = register("monster_essence", new Item(settings("monster_essence")));
    public static final Item MONSTER_BOOK = register("monster_book", new MonsterBookItem(settings("monster_book").maxCount(1)));
    public static final Item ICHOR = register("ichor", new Item(settings("ichor").maxCount(16)));
-   public static final Item CRYSTALLIZED_HONEY = register("crystallized_honey", new Item(settings("crystallized_honey")));
-   public static final Item NECTAR = register("nectar", new Item(settings("nectar").maxCount(16)));
+   public static final Item CRYSTALLIZED_HONEY = register(
+      "crystallized_honey",
+      new Item(
+         settings("crystallized_honey")
+            .food(
+               new net.minecraft.component.type.FoodComponent.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build(),
+               com.greekgods.mod.demeter.ModFoods.consumable(
+                  new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.ABSORPTION, 1200, 0)
+               )
+            )
+      )
+   );
+   public static final Item NECTAR = register(
+      "nectar",
+      new com.greekgods.mod.items.NectarItem(
+         settings("nectar")
+            .maxCount(16)
+            .rarity(net.minecraft.util.Rarity.EPIC)
+            .component(net.minecraft.component.DataComponentTypes.CONSUMABLE, net.minecraft.component.type.ConsumableComponents.drink().consumeSeconds(2.0F).build())
+      )
+   );
+   public static final Item DIVINE_SHARD_ATHENA = register("divine_shard_athena", new Item(settings("divine_shard_athena").maxCount(16).rarity(net.minecraft.util.Rarity.RARE)));
+   public static final Item DIVINE_SHARD_DEMETER = register("divine_shard_demeter", new Item(settings("divine_shard_demeter").maxCount(16).rarity(net.minecraft.util.Rarity.RARE)));
    public static final Item DIVINE_SHARD_HEPHAESTUS = register("divine_shard_hephaestus", new Item(settings("divine_shard_hephaestus").maxCount(16)));
    public static final Item ICHOR_FORGING_TEMPLATE = register("ichor_forging_template", new Item(settings("ichor_forging_template")));
    public static final Item COPPER_ARROWHEAD = register("copper_arrowhead", new MetalArrowheadItem(settings("copper_arrowhead")));
@@ -112,6 +133,51 @@ public final class ModItems {
    public static final Item ELECTRUM_BOOTS = register(
       "electrum_boots", new RepairableArmorItem(MaterialSystem.Material.ELECTRUM, electrumArmorMaterial(), EquipmentType.BOOTS, settings("electrum_boots"))
    );
+   public static final Item FINE_SILVER_CHESTPLATE = register(
+      "fine_silver_chestplate",
+      new RepairableArmorItem(MaterialSystem.Material.SILVER, fineSilverArmorMaterial(), EquipmentType.CHESTPLATE, settings("fine_silver_chestplate"))
+   );
+   public static final Item FINE_SILVER_LEGGINGS = register(
+      "fine_silver_leggings",
+      new RepairableArmorItem(MaterialSystem.Material.SILVER, fineSilverArmorMaterial(), EquipmentType.LEGGINGS, settings("fine_silver_leggings"))
+   );
+   public static final Item FINE_SILVER_BOOTS = register(
+      "fine_silver_boots",
+      new RepairableArmorItem(MaterialSystem.Material.SILVER, fineSilverArmorMaterial(), EquipmentType.BOOTS, settings("fine_silver_boots"))
+   );
+   // ---- Athena ----
+   public static final Item ATHENA_SPEAR = register(
+      "athena_spear",
+      new com.greekgods.mod.athena.AthenaSpearItem(settings("athena_spear").maxDamage(500).enchantable(15).repairable(STEEL_INGOT), 9.0F, 1.0F)
+   );
+   public static final Item DIVINE_SPEAR = register(
+      "divine_spear",
+      new com.greekgods.mod.athena.AthenaSpearItem(
+         settings("divine_spear").maxDamage(2000).enchantable(18).repairable(REFINED_DIAMOND).rarity(net.minecraft.util.Rarity.EPIC), 11.0F, 3.0F
+      )
+   );
+   public static final Item AEGIS = register(
+      "aegis", new com.greekgods.mod.athena.AegisItem(settings("aegis").maxDamage(1008).enchantable(14).repairable(STEEL_INGOT).equippableUnswappable(net.minecraft.entity.EquipmentSlot.OFFHAND), 0.15F)
+   );
+   public static final Item DIVINE_AEGIS = register(
+      "divine_aegis",
+      new com.greekgods.mod.athena.AegisItem(
+         settings("divine_aegis").maxDamage(2500).enchantable(18).repairable(REFINED_DIAMOND).rarity(net.minecraft.util.Rarity.EPIC).equippableUnswappable(net.minecraft.entity.EquipmentSlot.OFFHAND), 0.25F
+      )
+   );
+   public static final Item ATHENA_DIVINE_HELMET = divineArmor("athena_divine_helmet", MaterialSystem.Material.STEEL, MaterialSystem.ATHENA_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item ATHENA_DIVINE_CHESTPLATE = divineArmor("athena_divine_chestplate", MaterialSystem.Material.STEEL, MaterialSystem.ATHENA_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item ATHENA_DIVINE_LEGGINGS = divineArmor("athena_divine_leggings", MaterialSystem.Material.STEEL, MaterialSystem.ATHENA_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item ATHENA_DIVINE_BOOTS = divineArmor("athena_divine_boots", MaterialSystem.Material.STEEL, MaterialSystem.ATHENA_DIVINE_ARMOR, EquipmentType.BOOTS);
+   // ---- Demeter ----
+   public static final Item DEMETER_DIVINE_HELMET = divineArmor("demeter_divine_helmet", MaterialSystem.Material.SILVER, MaterialSystem.DEMETER_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item DEMETER_DIVINE_CHESTPLATE = divineArmor("demeter_divine_chestplate", MaterialSystem.Material.SILVER, MaterialSystem.DEMETER_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item DEMETER_DIVINE_LEGGINGS = divineArmor("demeter_divine_leggings", MaterialSystem.Material.SILVER, MaterialSystem.DEMETER_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item DEMETER_DIVINE_BOOTS = divineArmor("demeter_divine_boots", MaterialSystem.Material.SILVER, MaterialSystem.DEMETER_DIVINE_ARMOR, EquipmentType.BOOTS);
+   public static final Item DIVINE_SICKLE = register(
+      "divine_sickle",
+      new RepairableToolItem(MaterialSystem.Material.DEMETER_DIVINE, RepairableToolItem.Kind.HOE, settings("divine_sickle").rarity(net.minecraft.util.Rarity.EPIC))
+   );
    public static final Map<MaterialSystem.Material, Map<String, Item>> METAL_GEAR = registerMetalGear();
 
    private ModItems() {
@@ -155,6 +221,10 @@ public final class ModItems {
       }
 
       return Map.copyOf(var0);
+   }
+
+   private static Item divineArmor(String name, MaterialSystem.Material metal, ArmorMaterial material, EquipmentType type) {
+      return register(name, new RepairableArmorItem(metal, material, type, settings(name).rarity(net.minecraft.util.Rarity.EPIC)));
    }
 
    private static ArmorMaterial fineSilverArmorMaterial() {

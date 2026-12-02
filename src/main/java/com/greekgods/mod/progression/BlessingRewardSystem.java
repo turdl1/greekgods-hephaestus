@@ -2,56 +2,66 @@ package com.greekgods.mod.progression;
 
 import com.greekgods.mod.util.PlayerProgressionSync;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 public final class BlessingRewardSystem {
    private static final Identifier VOW_HEALTH_MODIFIER_ID = Identifier.of("greekgods", "hephaestus_vow_max_health");
-   private static final Identifier NECTAR_HEALTH_MODIFIER_BASE = Identifier.of("greekgods", "nectar_max_health");
+   private static final Identifier NECTAR_HEALTH_MODIFIER_ID = Identifier.of("greekgods", "nectar_max_health");
+   public static final int VOW_HEARTS = 2;
 
    private BlessingRewardSystem() {
    }
 
-   public static boolean attemptCompleteLevel(ServerPlayerEntity var0, HephaestusPlayerData var1, BlessingEntry var2, List<ItemStack> var3) {
-      if (var2.level > var1.highestCompletedLevel + 1) {
-         return false;
+   /** Returns null on success, or the message explaining why the offering was refused. */
+   public static String attemptCompleteLevel(ServerPlayerEntity player, GodPlayerData data, BlessingEntry entry, List<ItemStack> offered) {
+      String blocked = GodProgression.blockedReason(data, entry);
+      if (blocked != null) {
+         return blocked;
       }
 
-      if (!offeringMatches(var2, var3)) {
-         return false;
+      if (!offeringMatches(entry, offered)) {
+         return "Fill the outlined altar slots with the required offering.";
       }
 
-      boolean var4 = var2.level > var1.highestCompletedLevel;
-      if (var4) {
-         var2.onFirstComplete.accept(var0, var1);
-         var1.highestCompletedLevel = var2.level;
-         var0.addExperience(var2.xpReward);
+      boolean first = entry.level > data.getLevel(entry.god);
+      if (first) {
+         Set<String> before = new HashSet<>(data.permanentFlags);
+         entry.onFirstComplete.accept(player, data);
+         Set<String> granted = new HashSet<>(data.permanentFlags);
+         granted.removeAll(before);
+         data.levelFlags.computeIfAbsent(entry.key(), k -> new HashSet<>()).addAll(granted);
+         data.everCompleted.add(entry.key());
+         data.setLevel(entry.god, entry.level);
+         player.addExperience(entry.xpReward);
       } else {
-         var2.onRepeat.accept(var0, var1);
-         var0.addExperience(var2.repeatXpReward);
+         entry.onRepeat.accept(player, data);
+         player.addExperience(entry.repeatXpReward);
       }
 
-      PlayerProgressionSync.markDirty(var0);
-      return true;
+      PlayerProgressionSync.markDirty(player);
+      return null;
    }
 
-   private static boolean offeringMatches(BlessingEntry var0, List<ItemStack> var1) {
-      HashMap<net.minecraft.item.Item, Integer> var2 = new HashMap<>(var0.offering);
-
-      for (ItemStack var4 : var1) {
-         if (!var4.isEmpty()) {
-            var2.merge(var4.getItem(), -var4.getCount(), Integer::sum);
+   private static boolean offeringMatches(BlessingEntry entry, List<ItemStack> offered) {
+      HashMap<Item, Integer> missing = new HashMap<>(entry.offering);
+      for (ItemStack stack : offered) {
+         if (!stack.isEmpty()) {
+            missing.merge(stack.getItem(), -stack.getCount(), Integer::sum);
          }
       }
 
-      for (int var6 : var2.values()) {
-         if (var6 > 0) {
+      for (int count : missing.values()) {
+         if (count > 0) {
             return false;
          }
       }
@@ -59,58 +69,52 @@ public final class BlessingRewardSystem {
       return true;
    }
 
-   public static void consumeOffering(BlessingEntry var0, List<ItemStack> var1) {
-      HashMap<net.minecraft.item.Item, Integer> var2 = new HashMap<>(var0.offering);
-
-      for (int var3 = 0; var3 < var1.size() && !var2.isEmpty(); var3++) {
-         ItemStack var4 = (ItemStack)var1.get(var3);
-         if (!var4.isEmpty()) {
-            Integer var5 = (Integer)var2.get(var4.getItem());
-            if (var5 != null && var5 > 0) {
-               int var6 = Math.min(var5, var4.getCount());
-               var4.decrement(var6);
-               int var7 = var5 - var6;
-               if (var7 <= 0) {
-                  var2.remove(var4.getItem());
+   public static void consumeOffering(BlessingEntry entry, List<ItemStack> offered) {
+      HashMap<Item, Integer> remaining = new HashMap<>(entry.offering);
+      for (int i = 0; i < offered.size() && !remaining.isEmpty(); i++) {
+         ItemStack stack = offered.get(i);
+         if (!stack.isEmpty()) {
+            Integer needed = remaining.get(stack.getItem());
+            if (needed != null && needed > 0) {
+               int taken = Math.min(needed, stack.getCount());
+               stack.decrement(taken);
+               if (needed - taken <= 0) {
+                  remaining.remove(stack.getItem());
                } else {
-                  var2.put(var4.getItem(), var7);
+                  remaining.put(stack.getItem(), needed - taken);
                }
             }
          }
       }
    }
 
-   public static void grantMaxHearts(ServerPlayerEntity var0, int var1) {
-      EntityAttributeInstance var2 = var0.getAttributeInstance(EntityAttributes.MAX_HEALTH);
-      if (var2 != null) {
-         if (var2.getModifier(VOW_HEALTH_MODIFIER_ID) == null) {
-            var2.addPersistentModifier(new EntityAttributeModifier(VOW_HEALTH_MODIFIER_ID, var1 * 2.0, Operation.ADD_VALUE));
-         }
-      }
-   }
-
-   public static void grantNectar(ServerPlayerEntity var0, int var1) {
-      EntityAttributeInstance var2 = var0.getAttributeInstance(EntityAttributes.MAX_HEALTH);
-      if (var2 != null) {
-         for (int var3 = 0; var3 < var1; var3++) {
-            int var4 = countExistingNectarModifiers(var2) + 1;
-            Identifier var5 = Identifier.of("greekgods", "nectar_max_health_" + var4);
-            if (var2.getModifier(var5) == null) {
-               var2.addPersistentModifier(new EntityAttributeModifier(var5, 2.0, Operation.ADD_VALUE));
-            }
-         }
-      }
-   }
-
-   private static int countExistingNectarModifiers(EntityAttributeInstance var0) {
-      int var1 = 0;
-
-      for (int var2 = 1; var2 <= 128; var2++) {
-         if (var0.getModifier(Identifier.of("greekgods", "nectar_max_health_" + var2)) != null) {
-            var1++;
-         }
+   /**
+    * Makes the player's max-health modifiers match their data: +2 hearts while any vow is active, +1 heart per Nectar drunk.
+    * Called on join, respawn and whenever the vow or Nectar count changes, so the hearts survive death.
+    */
+   public static void syncHealthModifiers(ServerPlayerEntity player, GodPlayerData data) {
+      EntityAttributeInstance maxHealth = player.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+      if (maxHealth == null) {
+         return;
       }
 
-      return var1;
+      maxHealth.removeModifier(VOW_HEALTH_MODIFIER_ID);
+      if (data.activeVow != null) {
+         maxHealth.addPersistentModifier(new EntityAttributeModifier(VOW_HEALTH_MODIFIER_ID, VOW_HEARTS * 2.0, Operation.ADD_VALUE));
+      }
+
+      // 0.2.0 stored one modifier per Nectar; fold them into a single one.
+      for (int i = 1; i <= 128; i++) {
+         maxHealth.removeModifier(Identifier.of("greekgods", "nectar_max_health_" + i));
+      }
+
+      maxHealth.removeModifier(NECTAR_HEALTH_MODIFIER_ID);
+      if (data.nectarConsumed > 0) {
+         maxHealth.addPersistentModifier(new EntityAttributeModifier(NECTAR_HEALTH_MODIFIER_ID, data.nectarConsumed * 2.0, Operation.ADD_VALUE));
+      }
+
+      if (player.getHealth() > player.getMaxHealth()) {
+         player.setHealth(player.getMaxHealth());
+      }
    }
 }

@@ -1,12 +1,12 @@
 {
-  "_comment": "Section 30: Deflection. Its projectile-reflection effect is not implemented yet.",
   "description": { "translate": "enchantment.greekgods.deflection" },
-  "supported_items": "#minecraft:enchantable/sword",
-  "weight": 1,
+  
+  "supported_items": "#greekgods:enchantable/shield",
+  "weight": 2,
   "max_level": 3,
-  "min_cost": { "base": 15, "per_level_above_first": 10 },
-  "max_cost": { "base": 55, "per_level_above_first": 10 },
-  "anvil_cost": 6,
-  "slots": ["mainhand", "offhand"],
+  "min_cost": { "base": 1, "per_level_above_first": 7 },
+  "max_cost": { "base": 51, "per_level_above_first": 7 },
+  "anvil_cost": 4,
+  "slots": ["hand"],
   "effects": {}
 }

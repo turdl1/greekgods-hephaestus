@@ -1,6 +1,6 @@
 package com.greekgods.mod.fletching;
 
-import com.greekgods.mod.progression.HephaestusPlayerData;
+import com.greekgods.mod.progression.GodPlayerData;
 import com.greekgods.mod.registry.ModItems;
 import com.greekgods.mod.util.PlayerProgressionSync;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -26,7 +26,7 @@ public final class FletchingTableBlock {
                   return ActionResult.SUCCESS;
                } else {
                   boolean var5 = var0.getMainHandStack().isOf(ModItems.DEBUG_TOTEM) || var0.getOffHandStack().isOf(ModItems.DEBUG_TOTEM);
-                  HephaestusPlayerData var6 = PlayerProgressionSync.get(var4);
+                  GodPlayerData var6 = PlayerProgressionSync.get(var4);
                   if (!var5 && !var6.hasFlag("fletching_table:unlocked")) {
                      var0.sendMessage(Text.translatable("greekgods.fletching_table.locked"), true);
                      return ActionResult.FAIL;

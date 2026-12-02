@@ -1,0 +1,12 @@
+{
+  "description": { "translate": "enchantment.minecraft.sweeping_edge" },
+  
+  "supported_items": "#minecraft:enchantable/sword",
+  "weight": 2,
+  "max_level": 5,
+  "min_cost": { "base": 1, "per_level_above_first": 7 },
+  "max_cost": { "base": 51, "per_level_above_first": 7 },
+  "anvil_cost": 2,
+  "slots": ["mainhand"],
+  "effects": { "minecraft:attributes": [ { "id": "minecraft:enchantment.sweeping_edge", "attribute": "minecraft:sweeping_damage_ratio", "operation": "add_value", "amount": { "type": "minecraft:linear", "base": 0.15, "per_level_above_first": 0.15 } } ] }
+}

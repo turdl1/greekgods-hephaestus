@@ -26,7 +26,9 @@ public final class MaterialSystem {
    public static final float STEEL_ARMOR_REFLECT_CHANCE = 0.1F;
    public static final float STEEL_ARMOR_REFLECT_DAMAGE = 1.0F;
    public static final float ELECTRUM_ATTACK_SPEED_BONUS = 0.1F;
-   public static final ArmorMaterial HEPHAESTUS_DIVINE_ARMOR = buildDivineArmorMaterial();
+   public static final ArmorMaterial HEPHAESTUS_DIVINE_ARMOR = buildDivineArmorMaterial("hephaestus_divine", SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE);
+   public static final ArmorMaterial ATHENA_DIVINE_ARMOR = buildDivineArmorMaterial("athena_divine", SoundEvents.ITEM_ARMOR_EQUIP_IRON);
+   public static final ArmorMaterial DEMETER_DIVINE_ARMOR = buildDivineArmorMaterial("demeter_divine", SoundEvents.ITEM_ARMOR_EQUIP_GOLD);
 
    private MaterialSystem() {
    }
@@ -88,7 +90,7 @@ public final class MaterialSystem {
       );
    }
 
-   private static ArmorMaterial buildDivineArmorMaterial() {
+   private static ArmorMaterial buildDivineArmorMaterial(String name, net.minecraft.registry.entry.RegistryEntry<net.minecraft.sound.SoundEvent> sound) {
       EnumMap var0 = new EnumMap<>(EquipmentType.class);
       var0.put(EquipmentType.BOOTS, 4);
       var0.put(EquipmentType.LEGGINGS, 7);
@@ -99,11 +101,11 @@ public final class MaterialSystem {
          37,
          var0,
          15,
-         SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+         sound,
          3.0F,
          0.1F,
-         TagKey.of(RegistryKeys.ITEM, Identifier.of("greekgods", "repairs_hephaestus_divine_armor")),
-         equipmentAsset("hephaestus_divine")
+         TagKey.of(RegistryKeys.ITEM, Identifier.of("greekgods", "repairs_" + name + "_armor")),
+         equipmentAsset(name)
       );
    }
 
@@ -127,6 +129,8 @@ public final class MaterialSystem {
       ELECTRUM,
       DIAMOND,
       NETHERITE,
-      HEPHAESTUS_DIVINE;
+      HEPHAESTUS_DIVINE,
+      ATHENA_DIVINE,
+      DEMETER_DIVINE;
    }
 }

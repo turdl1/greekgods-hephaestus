@@ -34,7 +34,16 @@ public class RepairableSwordItem extends SwordItem {
    }
 
    @Override
+   public float getBonusAttackDamage(net.minecraft.entity.Entity target, float baseAttackDamage, net.minecraft.entity.damage.DamageSource damageSource) {
+      return super.getBonusAttackDamage(target, baseAttackDamage, damageSource) + com.greekgods.mod.powers.SilverEffects.bonus(this.material, target, baseAttackDamage);
+   }
+
+   @Override
    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+      if (target.getWorld() instanceof ServerWorld silverWorld && com.greekgods.mod.powers.SilverEffects.isSilver(this.material) && com.greekgods.mod.powers.SilverEffects.isUndead(target)) {
+         com.greekgods.mod.powers.SilverEffects.play(silverWorld, target);
+      }
+
       if (this.material == MaterialSystem.Material.HEPHAESTUS_DIVINE) {
          target.setFireTicks(Math.max(target.getFireTicks(), 80));
       }

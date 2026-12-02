@@ -1,7 +1,1 @@
-{
-  "_comment": "Section 29: Plunder works on tools and weapons.",
-  "values": [
-    "#minecraft:enchantable/mining",
-    "#minecraft:enchantable/sword"
-  ]
-}
+{ "values": [ "#minecraft:enchantable/mining_loot", "#greekgods:enchantable/melee" ] }

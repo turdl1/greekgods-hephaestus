@@ -39,5 +39,8 @@ public final class ModRecipeTypes {
    }
 
    public static void init() {
+      net.minecraft.registry.Registry.register(
+         net.minecraft.registry.Registries.RECIPE_SERIALIZER, Identifier.of("greekgods", "ichor_forging"), IchorForgingRecipe.SERIALIZER
+      );
    }
 }

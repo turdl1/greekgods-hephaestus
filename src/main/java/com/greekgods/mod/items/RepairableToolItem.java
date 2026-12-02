@@ -21,6 +21,22 @@ public class RepairableToolItem extends MiningToolItem {
       this.kind = var2;
    }
 
+   @Override
+   public float getBonusAttackDamage(net.minecraft.entity.Entity target, float baseAttackDamage, net.minecraft.entity.damage.DamageSource damageSource) {
+      return super.getBonusAttackDamage(target, baseAttackDamage, damageSource) + com.greekgods.mod.powers.SilverEffects.bonus(this.material, target, baseAttackDamage);
+   }
+
+   @Override
+   public boolean postHit(net.minecraft.item.ItemStack stack, net.minecraft.entity.LivingEntity target, net.minecraft.entity.LivingEntity attacker) {
+      if (target.getWorld() instanceof net.minecraft.server.world.ServerWorld silverWorld
+         && com.greekgods.mod.powers.SilverEffects.isSilver(this.material)
+         && com.greekgods.mod.powers.SilverEffects.isUndead(target)) {
+         com.greekgods.mod.powers.SilverEffects.play(silverWorld, target);
+      }
+
+      return super.postHit(stack, target, attacker);
+   }
+
    private static float attackDamage(MaterialSystem.Material var0, RepairableToolItem.Kind var1) {
       float var2 = switch (var0) {
          case COPPER -> 1.0F;

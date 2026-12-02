@@ -1,0 +1,15 @@
+{
+  "description": { "translate": "enchantment.greekgods.amphibious" },
+  
+  "supported_items": "#minecraft:enchantable/head_armor",
+  "weight": 3,
+  "max_level": 3,
+  "min_cost": { "base": 1, "per_level_above_first": 7 },
+  "max_cost": { "base": 51, "per_level_above_first": 7 },
+  "anvil_cost": 2,
+  "slots": ["head"],
+  "effects": { "minecraft:attributes": [
+    { "id": "greekgods:enchantment.amphibious.oxygen", "attribute": "minecraft:oxygen_bonus", "operation": "add_value", "amount": { "type": "minecraft:linear", "base": 1.0, "per_level_above_first": 1.0 } },
+    { "id": "greekgods:enchantment.amphibious.mining", "attribute": "minecraft:submerged_mining_speed", "operation": "add_value", "amount": { "type": "minecraft:linear", "base": 0.2, "per_level_above_first": 0.2 } },
+    { "id": "greekgods:enchantment.amphibious.swim", "attribute": "minecraft:water_movement_efficiency", "operation": "add_value", "amount": { "type": "minecraft:linear", "base": 0.33333334, "per_level_above_first": 0.33333334 } } ] }
+}

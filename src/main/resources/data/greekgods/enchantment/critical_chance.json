@@ -1,0 +1,12 @@
+{
+  "description": { "translate": "enchantment.greekgods.critical_chance" },
+  
+  "supported_items": "#greekgods:enchantable/melee",
+  "weight": 3,
+  "max_level": 5,
+  "min_cost": { "base": 1, "per_level_above_first": 7 },
+  "max_cost": { "base": 51, "per_level_above_first": 7 },
+  "anvil_cost": 2,
+  "slots": ["mainhand"],
+  "effects": {}
+}

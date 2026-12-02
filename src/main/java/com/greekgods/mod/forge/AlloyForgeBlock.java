@@ -1,6 +1,6 @@
 package com.greekgods.mod.forge;
 
-import com.greekgods.mod.progression.HephaestusPlayerData;
+import com.greekgods.mod.progression.GodPlayerData;
 import com.greekgods.mod.registry.ModBlocks;
 import com.greekgods.mod.registry.ModItems;
 import com.greekgods.mod.util.PlayerProgressionSync;
@@ -53,7 +53,7 @@ public class AlloyForgeBlock extends BlockWithEntity {
          if (!ModItems.DEBUG_TOTEM.equals(player.getMainHandStack().getItem())
             && !ModItems.DEBUG_TOTEM.equals(player.getOffHandStack().getItem())
             && player instanceof ServerPlayerEntity var6) {
-            HephaestusPlayerData var7 = PlayerProgressionSync.get(var6);
+            GodPlayerData var7 = PlayerProgressionSync.get(var6);
             if (!var7.hasFlag("alloy_forge:unlocked")) {
                player.sendMessage(Text.translatable("greekgods.alloy_forge.locked"), true);
                return ActionResult.FAIL;

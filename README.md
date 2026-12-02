@@ -1,6 +1,6 @@
-# Greek Gods: Hephaestus Prototype
+# Greek Gods
 
-A Fabric mod for Minecraft 1.21.4 that adds Hephaestus's divine progression, metallurgy (bronze, steel, silver, fine silver, electrum, refined diamond), the Alloy Forge, the God Altar, metal arrows and a Monster Book reference guide.
+A Fabric mod for Minecraft 1.21.4 that adds the divine progressions of Hephaestus, Athena and Demeter, metallurgy (bronze, steel, silver, fine silver, electrum, refined diamond), the Alloy Forge, the God Altar, metal arrows and a Monster Book reference guide.
 
 ## Download
 
@@ -33,6 +33,47 @@ The jar is written to `build/libs/`. `./gradlew runClient` starts a development 
 The source in `src/` was recovered by decompiling the v8 prototype jar (no original source was available) and then fixed up so it compiles against the real Minecraft 1.21.4 + Fabric API.
 
 ## Changelog
+
+### 1.1.0
+
+Full design notes and every decision made where the change list left a value open: [docs/DESIGN-1.1.md](docs/DESIGN-1.1.md).
+
+**Gods and vows**
+- The God Altar now serves **Hephaestus, Athena and Demeter**, ten levels each. Pick a god with the tabs at the top; **Power ?** explains what the selected level grants.
+- Level 8 makes a god's vow available. Swear it in the altar's **Vows** panel. You can be sworn to only one god. Switching (once per in-game day) resets the old god to Level 7. Levels 9 and 10 need that god's vow.
+- Each vow gives +2 hearts and a **Vow Power**: Forgeheart, Aegis Stance or Harvest Bloom. Use it from the button above the inventory (the **?** explains it) or press **V**. The cooldown shows as a "Vow Power Cooldown" status effect.
+- **Nectar** is now a drink: +1 permanent heart that survives death. Each god's first Level 10 gives one.
+
+**Athena: enchanting and mastery**
+- Only the 25 listed enchantments exist. The Enchanting Table offers only enchantments you have learned from Athena (rank III cap until Mastery). The Anvil has no "Too Expensive" and no prior-work penalty, and an item can hold any number of enchantments.
+- New enchantments: Critical Chance, Afterburn, Amphibious, Split Shot, Bulwark, Deflection, Angler and Plunder. Reworked: Projectile/Blast/Fire Protection, Knockback (Wall Slam), Power (Perfect Shot), Sweeping Edge, Smite, Loyalty, Riptide (boots double jump), Piercing, Unbreaking (items become Broken instead of breaking) and Luck of the Sea.
+- Added the Spear of Athena, the Aegis, steel-based Athena divine armor (Last Stand), the Divine Spear and the Divine Aegis.
+
+**Demeter: farming and food**
+- Wild Cotton, cotton crops, Fabric, Flour, Dough, and bread made from dough.
+- About 20 new dishes, stews and salads. Vanilla foods get effects; hold **Shift** over a food to see them.
+- Level powers:
+  - Green Thumb
+  - Bountiful Fields (3x3 bone meal)
+  - Husbandry (twins)
+  - Baker's Gift
+  - Ichor Agriculture (3x drops, faster growth)
+  - Frost Wave (**G**)
+  - Golden Apple Tree
+  - Eternal Harvest
+- Silver-based Demeter divine armor (Verdant) and the Divine Sickle.
+- Villagers buy the new crops, dishes and the mod's metals for Emeralds.
+
+**Fixes**
+- Fine Silver chestplate, leggings and boots.
+- Crystallized Honey is no longer required by any level. It is now an edible reward.
+- Ichor Forging works at the Smithing Table: Ichor Forging Template + item + Ichor. The result has a nether-red name and ×2 durability, and keeps everything else.
+- Silver weapons really deal +40 % damage to undead, with a sound and blue soul particles.
+- Item tooltips are behind **Shift**.
+- The title screen and mod list show **Greek Gods v1.1**.
+
+**Testing**
+- Run `./gradlew runClientGameTest` for an automated in-game test of progression, vows, items, Demeter powers, combat, the GUIs and save/reload. It writes `build/run/clientGameTest/greekgods-test-report.txt` and screenshots.
 
 ### 0.2.0
 

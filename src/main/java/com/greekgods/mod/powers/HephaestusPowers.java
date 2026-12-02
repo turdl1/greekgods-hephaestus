@@ -6,7 +6,7 @@ import com.greekgods.mod.items.MetalArrowItem;
 import com.greekgods.mod.items.RepairableArmorItem;
 import com.greekgods.mod.items.RepairableSwordItem;
 import com.greekgods.mod.items.RepairableToolItem;
-import com.greekgods.mod.progression.HephaestusPlayerData;
+import com.greekgods.mod.progression.GodPlayerData;
 import com.greekgods.mod.util.PlayerProgressionSync;
 import java.util.HashMap;
 import java.util.Map;
@@ -80,14 +80,9 @@ public final class HephaestusPowers {
             && var1.isThundering()
             && var1.random.nextFloat() < 0.1F) {
             strikeWithLightning((ServerWorld)var1, var6);
-         } else if (var8 == MaterialSystem.Material.SILVER && isUndeadOrSupernatural(var6)) {
-            var6.damage((ServerWorld)var1, var0.getDamageSources().playerAttack(var0), 2.0F);
-            var1.playSound((PlayerEntity)null, var6.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.PLAYERS, 0.35F, 1.8F);
-         } else if (var8 == MaterialSystem.Material.STEEL && var1.random.nextFloat() < 0.2F) {
-            var6.damage((ServerWorld)var1, var0.getDamageSources().playerAttack(var0), 2.0F);
          }
 
-         HephaestusPlayerData var12 = PlayerProgressionSync.get(var5);
+         GodPlayerData var12 = PlayerProgressionSync.get(var5);
          if (!var12.hasFlag("power:fire_transfer")) {
             return ActionResult.PASS;
          }
@@ -132,8 +127,9 @@ public final class HephaestusPowers {
 
          RepairableArmorItem.onWearerStruckByAttack(var0, var1);
          if (var0 instanceof ServerPlayerEntity var12) {
-            HephaestusPlayerData var14 = PlayerProgressionSync.get(var12);
+            GodPlayerData var14 = PlayerProgressionSync.get(var12);
             if (var14.hasFlag("power:forgeheart")
+               && var14.hasVow(com.greekgods.mod.god.God.HEPHAESTUS)
                && RepairableArmorItem.isWearingFullHephaestusDivineArmor(var12)
                && !var12.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
                var12.setStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 80, 0, false, false), null);
@@ -183,7 +179,7 @@ public final class HephaestusPowers {
             case SILVER:
                if (isUndeadOrSupernatural(var2)) {
                   var2.damage(var4, var1.getDamageSources().arrow(null, var1), 3.0F);
-                  var3.playSound((PlayerEntity)null, var2.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.PLAYERS, 0.35F, 1.8F);
+                  SilverEffects.play(var4, var2);
                }
                break;
             case STEEL:

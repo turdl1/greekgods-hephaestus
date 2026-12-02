@@ -4,7 +4,17 @@ import com.greekgods.mod.altar.GodAltarBlockEntity;
 import com.greekgods.mod.fletching.FletchingTableBlock;
 import com.greekgods.mod.forge.AlloyForgeBlockEntity;
 import com.greekgods.mod.powers.HephaestusPowers;
-import com.greekgods.mod.progression.HephaestusProgression;
+import com.greekgods.mod.altar.AltarLayout;
+import com.greekgods.mod.demeter.DemeterBlocks;
+import com.greekgods.mod.demeter.ModFoods;
+import com.greekgods.mod.network.ModNetworking;
+import com.greekgods.mod.powers.ActivePowers;
+import com.greekgods.mod.powers.AthenaPowers;
+import com.greekgods.mod.powers.DemeterPowers;
+import com.greekgods.mod.powers.EnchantmentEffects;
+import com.greekgods.mod.progression.GodProgression;
+import com.greekgods.mod.registry.ModEffects;
+import com.greekgods.mod.registry.ModTrades;
 import com.greekgods.mod.recipe.ModRecipeTypes;
 import com.greekgods.mod.registry.BlastFurnaceGate;
 import com.greekgods.mod.registry.ModBlocks;
@@ -24,9 +34,12 @@ public class GreekGodsMod implements ModInitializer {
    public static final Logger LOGGER = LoggerFactory.getLogger("greekgods");
 
    public void onInitialize() {
-      LOGGER.info("[GreekGods] Initializing Hephaestus prototype");
+      LOGGER.info("[GreekGods] Initializing Greek Gods 1.1 (Hephaestus, Athena, Demeter)");
       ModSounds.init();
+      ModEffects.init();
       ModItems.init();
+      DemeterBlocks.init();
+      ModFoods.init();
       MonsterEssenceDrops.init();
       ModBlocks.init();
       ModWorldgen.init();
@@ -36,10 +49,17 @@ public class GreekGodsMod implements ModInitializer {
       GreekGodsMod.ModBlockEntitiesInit.init();
       ModScreenHandlers.init();
       ModRecipeTypes.init();
-      HephaestusProgression.init();
+      GodProgression.init();
+      AltarLayout.validate();
+      ModNetworking.init();
       HephaestusPowers.registerEventListeners();
+      AthenaPowers.register();
+      DemeterPowers.register();
+      ActivePowers.register();
+      EnchantmentEffects.register();
+      ModTrades.init();
       PlayerProgressionSync.registerServerEvents();
-      LOGGER.info("[GreekGods] Hephaestus prototype ready.");
+      LOGGER.info("[GreekGods] Greek Gods 1.1 ready.");
    }
 
    private static final class ModBlockEntitiesInit {

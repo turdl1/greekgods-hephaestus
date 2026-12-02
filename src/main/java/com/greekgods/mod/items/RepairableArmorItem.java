@@ -53,6 +53,22 @@ public class RepairableArmorItem extends ArmorItem {
       }
    }
 
+   public static int countPieces(LivingEntity entity, ArmorMaterial material) {
+      int pieces = 0;
+      for (ItemStack stack : entity.getArmorItems()) {
+         if (stack.getItem() instanceof RepairableArmorItem armor && armor.greekgods$getMaterial() == material
+            && !com.greekgods.mod.powers.ItemBreakage.isBroken(stack)) {
+            pieces++;
+         }
+      }
+
+      return pieces;
+   }
+
+   public static boolean isWearingFullSet(LivingEntity entity, ArmorMaterial material) {
+      return countPieces(entity, material) == 4;
+   }
+
    public static boolean isWearingFullHephaestusDivineArmor(LivingEntity entity) {
       int pieces = 0;
       for (ItemStack stack : entity.getArmorItems()) {

@@ -5,10 +5,30 @@
   "refmap": "greekgods-refmap.json",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "UnbreakingReworkMixin",
-    "MetalArrowHitMixin"
+    "AnimalEntityMixin",
+    "AnvilScreenHandlerMixin",
+    "ApplyEffectsConsumeEffectMixin",
+    "BlockDropsMixin",
+    "BowItemMixin",
+    "CakeBlockMixin",
+    "CraftingScreenHandlerMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentScreenHandlerMixin",
+    "EntityDeflectionMixin",
+    "FishingBobberEntityMixin",
+    "ItemStackMixin",
+    "LivingEntityMixin",
+    "MetalArrowHitMixin",
+    "PersistentProjectileEntityMixin",
+    "PlayerEntityMixin",
+    "RangedWeaponItemMixin",
+    "SmithingScreenHandlerMixin",
+    "TridentEntityMixin"
   ],
-  "client": [],
+  "client": [
+    "client.MinecraftClientMixin",
+    "client.HandledScreenAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

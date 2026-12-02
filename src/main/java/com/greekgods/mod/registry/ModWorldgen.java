@@ -19,5 +19,15 @@ public final class ModWorldgen {
 
       RegistryKey var5 = RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("greekgods", "ichor_ore"));
       BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), Feature.UNDERGROUND_ORES, var5);
+      BiomeModifications.addFeature(
+         BiomeSelectors.includeByKey(
+            net.minecraft.world.biome.BiomeKeys.PLAINS,
+            net.minecraft.world.biome.BiomeKeys.SUNFLOWER_PLAINS,
+            net.minecraft.world.biome.BiomeKeys.SAVANNA,
+            net.minecraft.world.biome.BiomeKeys.MEADOW
+         ),
+         Feature.VEGETAL_DECORATION,
+         RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("greekgods", "wild_cotton_patch"))
+      );
    }
 }

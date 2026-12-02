@@ -1,11 +1,11 @@
 {
-  "_comment": "Section 29: Plunder is registered but its Looting/Fortune effect is not implemented yet.",
   "description": { "translate": "enchantment.greekgods.plunder" },
+  "exclusive_set": "#minecraft:exclusive_set/mining",
   "supported_items": "#greekgods:plunder_enchantable",
   "weight": 2,
   "max_level": 5,
-  "min_cost": { "base": 15, "per_level_above_first": 9 },
-  "max_cost": { "base": 65, "per_level_above_first": 9 },
+  "min_cost": { "base": 1, "per_level_above_first": 7 },
+  "max_cost": { "base": 51, "per_level_above_first": 7 },
   "anvil_cost": 4,
   "slots": ["mainhand"],
   "effects": {}

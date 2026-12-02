@@ -27,9 +27,29 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 loom {
+    mods {
+        greekgods { sourceSet sourceSets.main }
+        "greekgods-gametest" { sourceSet sourceSets.gametest }
+    }
+
     runs {
         client { runDir "run" }
         server { runDir "run-server" }
+        // Automated in-game tests: ./gradlew runClientGameTest (opens a Minecraft window, plays through the checks, writes build/run/clientGameTest/greekgods-test-report.txt)
+        clientGameTest {
+            client()
+            name "Client Game Test"
+            vmArg "-Dfabric.client.gametest"
+            runDir "build/run/clientGameTest"
+            source sourceSets.gametest
+        }
     }
 }
