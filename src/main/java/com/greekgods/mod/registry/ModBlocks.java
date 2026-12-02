@@ -66,7 +66,7 @@ public final class ModBlocks {
    private static Block register(String var0, Block var1) {
       Identifier var2 = Identifier.of("greekgods", var0);
       Block var3 = Registry.register(Registries.BLOCK, var2, var1);
-      Registry.register(Registries.ITEM, var2, new BlockItem(var3, new net.minecraft.item.Item.Settings().registryKey(RegistryKey.of(RegistryKeys.ITEM, var2))));
+      Registry.register(Registries.ITEM, var2, new BlockItem(var3, new net.minecraft.item.Item.Settings().useBlockPrefixedTranslationKey().registryKey(RegistryKey.of(RegistryKeys.ITEM, var2))));
       return var3;
    }
 

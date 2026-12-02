@@ -141,6 +141,25 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       String modName = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getName();
       this.check("mod list shows version 1.1.0", version.equals("1.1.0"), version);
       this.check("mod list name is Greek Gods", modName.equals("Greek Gods"), modName);
+      java.util.List<String> unnamed = ctx.computeOnClient(client -> {
+         java.util.List<String> missing = new java.util.ArrayList<>();
+         for (net.minecraft.item.Item item : net.minecraft.registry.Registries.ITEM) {
+            if (net.minecraft.registry.Registries.ITEM.getId(item).getNamespace().equals("greekgods")
+               && !net.minecraft.client.resource.language.I18n.hasTranslation(item.getTranslationKey())) {
+               missing.add(item.getTranslationKey());
+            }
+         }
+
+         for (net.minecraft.block.Block block : net.minecraft.registry.Registries.BLOCK) {
+            if (net.minecraft.registry.Registries.BLOCK.getId(block).getNamespace().equals("greekgods")
+               && !net.minecraft.client.resource.language.I18n.hasTranslation(block.getTranslationKey())) {
+               missing.add(block.getTranslationKey());
+            }
+         }
+
+         return missing;
+      });
+      this.check("every item and block has a real name (no placeholder keys)", unnamed.isEmpty(), unnamed);
       ctx.takeScreenshot("greekgods_01_title_screen");
 
       TestWorldSave save;

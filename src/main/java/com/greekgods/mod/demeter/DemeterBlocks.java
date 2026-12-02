@@ -60,12 +60,12 @@ public final class DemeterBlocks {
    );
 
    public static final Item COTTON_SEEDS = registerItem("cotton_seeds", COTTON, new Item.Settings().useItemPrefixedTranslationKey());
-   public static final Item WILD_COTTON_ITEM = registerItem("wild_cotton", WILD_COTTON, new Item.Settings());
+   public static final Item WILD_COTTON_ITEM = registerItem("wild_cotton", WILD_COTTON, new Item.Settings().useBlockPrefixedTranslationKey());
    public static final Item GOLDEN_APPLE_SAPLING_ITEM = registerItem(
-      "golden_apple_sapling", GOLDEN_APPLE_SAPLING, new Item.Settings().rarity(net.minecraft.util.Rarity.RARE)
+      "golden_apple_sapling", GOLDEN_APPLE_SAPLING, new Item.Settings().useBlockPrefixedTranslationKey().rarity(net.minecraft.util.Rarity.RARE)
    );
-   public static final Item GOLDEN_APPLE_LEAVES_ITEM = registerItem("golden_apple_leaves", GOLDEN_APPLE_LEAVES, new Item.Settings());
-   public static final Item CHOCOLATE_CAKE_ITEM = registerItem("chocolate_cake", CHOCOLATE_CAKE, new Item.Settings().maxCount(1));
+   public static final Item GOLDEN_APPLE_LEAVES_ITEM = registerItem("golden_apple_leaves", GOLDEN_APPLE_LEAVES, new Item.Settings().useBlockPrefixedTranslationKey());
+   public static final Item CHOCOLATE_CAKE_ITEM = registerItem("chocolate_cake", CHOCOLATE_CAKE, new Item.Settings().useBlockPrefixedTranslationKey().maxCount(1));
 
    private DemeterBlocks() {
    }

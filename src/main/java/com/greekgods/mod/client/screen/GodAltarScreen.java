@@ -224,7 +224,10 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
                context.drawItem(new ItemStack(spec.item()), frameX + 1, frameY + 1);
                context.fill(frameX + 1, frameY + 1, frameX + 17, frameY + 17, 0x88A0A0A0);
                String count = Integer.toString(spec.count());
+               context.getMatrices().push();
+               context.getMatrices().translate(0.0F, 0.0F, 200.0F); // above the item icon, like vanilla stack counts
                context.drawText(this.textRenderer, count, frameX + 18 - this.textRenderer.getWidth(count), frameY + 10, 0xFFFFFFFF, true);
+               context.getMatrices().pop();
             }
          }
       }

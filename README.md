@@ -32,7 +32,24 @@ The jar is written to `build/libs/`. `./gradlew runClient` starts a development 
 
 The source in `src/` was recovered by decompiling the v8 prototype jar (no original source was available) and then fixed up so it compiles against the real Minecraft 1.21.4 + Fabric API.
 
+## Changing textures
+
+Every texture is a PNG in `src/main/resources/assets/greekgods/textures/`. Replace a file with your own of the same name and size, then rebuild (`./gradlew build`). No code changes are needed.
+
+- `item/`: inventory icons for items, 16x16.
+- `block/`: block faces, 16x16. Block items such as ores, the altar and the forge use their block's texture in the inventory too, so one file changes both.
+- `entity/equipment/humanoid/` and `humanoid_leggings/`: worn armor, 64x32, following the vanilla armor layout.
+- `mob_effect/`: status effect icons, 18x18.
+
+`tools/TextureGen.java` created the current placeholder art. Don't run it again after adding your own textures, because it overwrites them.
+
 ## Changelog
+
+### Since 1.1.0 (not yet released)
+
+- God Altar, Alloy Forge, ores, Wild Cotton, the Golden Apple sapling and leaves, and Chocolate Cake now show their real names instead of placeholder keys.
+- Ores, the God Altar and the Alloy Forge show as 3D blocks in the inventory, like the Ichor Ore.
+- Altar offering counts now draw on top of the item icons.
 
 ### 1.1.0
 
