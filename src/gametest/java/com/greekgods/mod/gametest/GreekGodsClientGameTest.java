@@ -139,7 +139,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       ctx.waitForScreen(TitleScreen.class);
       String version = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getVersion().getFriendlyString();
       String modName = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getName();
-      this.check("mod list shows version 1.1.0", version.equals("1.1.0"), version);
+      this.check("mod list shows version 1.1.1", version.equals("1.1.1"), version);
       this.check("mod list name is Greek Gods", modName.equals("Greek Gods"), modName);
       java.util.List<String> unnamed = ctx.computeOnClient(client -> {
          java.util.List<String> missing = new java.util.ArrayList<>();

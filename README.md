@@ -45,7 +45,7 @@ Every texture is a PNG in `src/main/resources/assets/greekgods/textures/`. Repla
 
 ## Changelog
 
-### Since 1.1.0 (not yet released)
+### 1.1.1
 
 - God Altar, Alloy Forge, ores, Wild Cotton, the Golden Apple sapling and leaves, and Chocolate Cake now show their real names instead of placeholder keys.
 - Ores, the God Altar and the Alloy Forge show as 3D blocks in the inventory, like the Ichor Ore.

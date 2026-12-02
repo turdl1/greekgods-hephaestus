@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "greekgods-gametest",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Greek Gods Game Tests",
   "environment": "client",
   "entrypoints": {
