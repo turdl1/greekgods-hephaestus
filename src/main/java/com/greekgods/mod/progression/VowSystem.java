@@ -36,7 +36,7 @@ public final class VowSystem {
       }
 
       long now = player.getServerWorld().getTime();
-      if (data.activeVow != null && now < data.vowChangeAllowedAt) {
+      if (data.activeVow != null && now < data.vowChangeAllowedAt && !com.greekgods.mod.util.DebugTotem.isHolding(player)) {
          long seconds = (data.vowChangeAllowedAt - now) / 20L;
          return "You can change vows again in " + seconds / 60L + "m " + seconds % 60L + "s.";
       }
@@ -53,12 +53,36 @@ public final class VowSystem {
 
       data.activeVow = god;
       data.vowChangeAllowedAt = now + CHANGE_COOLDOWN_TICKS;
-      data.vowPowerReadyAt = 0L;
       BlessingRewardSystem.syncHealthModifiers(player, data);
+      com.greekgods.mod.powers.GodPassives.sync(player, data);
       PlayerProgressionSync.markDirty(player);
       player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 1.0F, 1.2F);
       player.sendMessage(Text.literal("You swore a vow to " + god.displayName + ".").formatted(god.formatting), false);
       return null;
+   }
+
+   /** Debug totem: wipes all progress with one god. */
+   public static void resetGod(ServerPlayerEntity player, God god) {
+      GodPlayerData data = PlayerProgressionSync.get(player);
+      for (int level = 1; level <= GodProgression.MAX_LEVEL; level++) {
+         Set<String> flags = data.levelFlags.remove(god.id + ":" + level);
+         if (flags != null) {
+            data.permanentFlags.removeAll(flags);
+         }
+
+         data.everCompleted.remove(god.id + ":" + level);
+      }
+
+      data.setLevel(god, 0);
+      if (data.activeVow == god) {
+         data.activeVow = null;
+      }
+
+      data.vowChangeAllowedAt = 0L;
+      BlessingRewardSystem.syncHealthModifiers(player, data);
+      com.greekgods.mod.powers.GodPassives.sync(player, data);
+      PlayerProgressionSync.markDirty(player);
+      player.sendMessage(Text.literal(god.displayName + " progress reset.").formatted(Formatting.YELLOW), true);
    }
 
    /** Takes the god back to Level 7 and removes every flag its Level 8-10 granted. */

@@ -23,5 +23,25 @@ public final class ModItemGroups {
    }
 
    public static void init() {
+      // Enchanted books for enchantments removed in 1.1 (Fire Aspect, Flame, ...) are hidden from the creative tabs.
+      net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.MODIFY_ENTRIES_ALL.register((group, entries) -> {
+         entries.getDisplayStacks().removeIf(ModItemGroups::removedBook);
+         entries.getSearchTabStacks().removeIf(ModItemGroups::removedBook);
+      });
+   }
+
+   private static boolean removedBook(net.minecraft.item.ItemStack stack) {
+      net.minecraft.component.type.ItemEnchantmentsComponent stored = stack.get(net.minecraft.component.DataComponentTypes.STORED_ENCHANTMENTS);
+      if (stored == null || stored.isEmpty()) {
+         return false;
+      }
+
+      for (var entry : stored.getEnchantments()) {
+         if (com.greekgods.mod.enchant.AthenaEnchanting.info(entry) == null) {
+            return true;
+         }
+      }
+
+      return false;
    }
 }

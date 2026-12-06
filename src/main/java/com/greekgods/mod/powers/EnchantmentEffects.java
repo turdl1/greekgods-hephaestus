@@ -118,6 +118,10 @@ public final class EnchantmentEffects {
 
       boolean crit = player.getRandom().nextFloat() < chance;
       GodPlayerData data = PlayerProgressionSync.get(serverPlayer);
+      if (data.hasFlag(com.greekgods.mod.progression.ZeusProgression.STORM_SENSE_FLAG) && ZeusPowers.rainingOn(player)) {
+         amount *= 1.15F;
+      }
+
       if (data.hasFlag("athena:wisdom_of_war")) {
          Combo combo = COMBOS.get(player.getUuid());
          int hits = combo != null && combo.targetId == target.getId() ? combo.hits + 1 : 1;
@@ -132,11 +136,20 @@ public final class EnchantmentEffects {
       if (crit) {
          ServerWorld world = serverPlayer.getServerWorld();
          world.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1.0F, 0.8F);
-         world.spawnParticles(ParticleTypes.CRIT, living.getX(), living.getBodyY(0.5), living.getZ(), 20, 0.4, 0.4, 0.4, 0.3);
+         world.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, SoundCategory.PLAYERS, 0.8F, 0.7F);
+         world.spawnParticles(ParticleTypes.CRIT, living.getX(), living.getBodyY(0.5), living.getZ(), 12, 0.4, 0.4, 0.4, 0.3);
+         bleed(world, living);
          return amount * 3.0F;
       }
 
       return amount;
+   }
+
+   /** Red droplets for critical hits. */
+   public static void bleed(ServerWorld world, LivingEntity target) {
+      world.spawnParticles(new net.minecraft.particle.DustParticleEffect(0x9A0E0E, 1.3F), target.getX(), target.getBodyY(0.55), target.getZ(), 18, 0.3, 0.35, 0.3, 0.0);
+      world.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.REDSTONE_BLOCK.getDefaultState()),
+         target.getX(), target.getBodyY(0.6), target.getZ(), 14, 0.25, 0.3, 0.25, 0.15);
    }
 
    private static boolean isMaterial(ItemStack stack, MaterialSystem.Material material) {
@@ -217,6 +230,7 @@ public final class EnchantmentEffects {
 
       if (source.isIn(DamageTypeTags.IS_FIRE)) {
          reduction += PROTECTION_TABLE[Math.min(5, highestArmorLevel(victim, AthenaEnchanting.FIRE_PROTECTION))];
+         reduction += 0.1F * RepairableArmorItem.countPieces(victim, MaterialSystem.HADES_DIVINE_ARMOR);
       }
 
       if (victim.isBlocking()) {
@@ -229,6 +243,11 @@ public final class EnchantmentEffects {
 
       if (victim instanceof ServerPlayerEntity player && PlayerProgressionSync.get(player).hasFlag("athena:wisdom_of_war")) {
          reduction += 0.1F;
+      }
+
+      if (victim instanceof ServerPlayerEntity player && source.getAttacker() instanceof net.minecraft.entity.mob.Monster
+         && PlayerProgressionSync.get(player).hasFlag(com.greekgods.mod.progression.ZeusProgression.STORM_SHIELD_FLAG) && ZeusPowers.rainingOn(player)) {
+         reduction += 0.15F;
       }
 
       return amount * (1.0F - Math.min(0.9F, reduction));
@@ -336,7 +355,7 @@ public final class EnchantmentEffects {
             if (source.getSource() == player) {
                weapon = player.getMainHandStack();
             } else if (source.getSource() instanceof PersistentProjectileEntity arrow && arrow.getWeaponStack() != null
-               && arrow.getWeaponStack().getItem() instanceof BowItem) {
+               && arrow.getWeaponStack().getItem() instanceof net.minecraft.item.RangedWeaponItem) {
                weapon = arrow.getWeaponStack();
             }
 
@@ -346,9 +365,7 @@ public final class EnchantmentEffects {
                   WALL_SLAMS.put(entity.getUuid(), new WallSlam(world, player.getUuid(), Math.min(5, knockback), world.getTime() + 15L));
                }
 
-               if (source.getSource() == player) {
-                  afterburn(player, world, entity, level(weapon, AthenaEnchanting.AFTERBURN));
-               }
+               afterburn(player, world, entity, level(weapon, AthenaEnchanting.AFTERBURN));
             }
 
             if (source.getSource() == player && player.hasStatusEffect(ModEffects.FORGEHEART)) {

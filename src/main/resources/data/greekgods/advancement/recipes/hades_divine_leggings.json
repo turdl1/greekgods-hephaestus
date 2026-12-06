@@ -1,0 +1,54 @@
+{
+   "criteria" : {
+      "has_greekgods_divine_shard_hades" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:divine_shard_hades"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_ichor_forging_template" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:ichor_forging_template"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_minecraft_netherite_leggings" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:netherite_leggings"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:hades_divine_leggings"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_divine_shard_hades",
+         "has_greekgods_ichor_forging_template",
+         "has_minecraft_netherite_leggings"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:hades_divine_leggings"
+      ]
+   }
+}

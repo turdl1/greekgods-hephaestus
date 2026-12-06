@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "greekgods:block/alloy_forge"
-  }
-}
+{"parent":"minecraft:block/orientable","textures":{"front":"greekgods:block/alloy_forge_front","side":"greekgods:block/alloy_forge_side","top":"greekgods:block/alloy_forge_top"}}

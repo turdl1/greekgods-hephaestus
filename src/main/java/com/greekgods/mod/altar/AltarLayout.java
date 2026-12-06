@@ -3,11 +3,13 @@ package com.greekgods.mod.altar;
 import com.greekgods.mod.god.God;
 import com.greekgods.mod.progression.BlessingEntry;
 import com.greekgods.mod.progression.GodProgression;
+import com.greekgods.mod.progression.Requirement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 
+/** Splits a level's offering into altar slots of at most one stack each. */
 public final class AltarLayout {
    public static final int SLOT_COUNT = 12;
 
@@ -21,12 +23,12 @@ public final class AltarLayout {
       }
 
       List<AltarLayout.SlotSpec> specs = new ArrayList<>();
-      for (Map.Entry<Item, Integer> required : entry.offering.entrySet()) {
-         int remaining = required.getValue();
-         int stackSize = Math.max(1, required.getKey().getMaxCount());
+      for (Requirement requirement : entry.offering) {
+         int remaining = requirement.count();
+         int stackSize = requirement.stackSize();
          while (remaining > 0) {
             int count = Math.min(stackSize, remaining);
-            specs.add(new AltarLayout.SlotSpec(required.getKey(), count));
+            specs.add(new AltarLayout.SlotSpec(requirement, count));
             remaining -= count;
          }
       }
@@ -47,6 +49,17 @@ public final class AltarLayout {
       }
    }
 
-   public record SlotSpec(Item item, int count) {
+   public record SlotSpec(Requirement requirement, int count) {
+      public Item item() {
+         return this.requirement.first();
+      }
+
+      public boolean accepts(ItemStack stack) {
+         return this.requirement.matches(stack);
+      }
+
+      public ItemStack display(long time) {
+         return new ItemStack(this.requirement.displayItem(time));
+      }
    }
 }

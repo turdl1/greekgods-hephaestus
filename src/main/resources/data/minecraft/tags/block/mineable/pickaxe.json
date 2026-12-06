@@ -6,6 +6,14 @@
     "greekgods:deepslate_zinc_ore",
     "greekgods:ichor_ore",
     "greekgods:god_altar",
-    "greekgods:alloy_forge"
+    "greekgods:alloy_forge",
+    "greekgods:hephaestus_idol",
+    "greekgods:athena_idol",
+    "greekgods:demeter_idol",
+    "greekgods:hermes_idol",
+    "greekgods:zeus_idol",
+    "greekgods:dionysus_idol",
+    "greekgods:poseidon_idol",
+    "greekgods:hades_idol"
   ]
 }

@@ -1,0 +1,65 @@
+{
+   "criteria" : {
+      "has_minecraft_bowl" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:bowl"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_minecraft_brown_mushroom" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:brown_mushroom"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_minecraft_potato" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:potato"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_minecraft_red_mushroom" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:red_mushroom"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:hearty_mushroom_stew"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_minecraft_bowl",
+         "has_minecraft_brown_mushroom",
+         "has_minecraft_potato",
+         "has_minecraft_red_mushroom"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:hearty_mushroom_stew"
+      ]
+   }
+}

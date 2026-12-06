@@ -1,0 +1,54 @@
+{
+   "criteria" : {
+      "has_greekgods_divine_shard_athena" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:divine_shard_athena"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_ichor_forging_template" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:ichor_forging_template"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_steel_chestplate" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:steel_chestplate"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:athena_divine_chestplate"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_divine_shard_athena",
+         "has_greekgods_ichor_forging_template",
+         "has_greekgods_steel_chestplate"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:athena_divine_chestplate"
+      ]
+   }
+}

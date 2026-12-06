@@ -1,0 +1,43 @@
+{
+   "criteria" : {
+      "has_greekgods_monster_essence" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:monster_essence"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_minecraft_book" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:book"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:monster_book"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_monster_essence",
+         "has_minecraft_book"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:monster_book"
+      ]
+   }
+}

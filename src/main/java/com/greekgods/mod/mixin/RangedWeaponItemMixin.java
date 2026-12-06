@@ -18,6 +18,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(RangedWeaponItem.class)
 public abstract class RangedWeaponItemMixin {
+   /** Split Shot: only the middle arrow can be picked up. Afterburn: arrows leave the bow burning. */
+   @Inject(method = "createArrowEntity", at = @At("RETURN"))
+   private void greekgods$splitShotAndAfterburn(
+      World world, LivingEntity shooter, ItemStack weapon, ItemStack projectile, boolean critical, CallbackInfoReturnable<ProjectileEntity> cir
+   ) {
+      if (cir.getReturnValue() instanceof PersistentProjectileEntity arrow) {
+         if (projectile.contains(net.minecraft.component.DataComponentTypes.INTANGIBLE_PROJECTILE)) {
+            arrow.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
+         }
+
+         if (EnchantmentEffects.level(weapon, com.greekgods.mod.enchant.AthenaEnchanting.AFTERBURN) > 0) {
+            arrow.setOnFireFor(100.0F);
+         }
+      }
+   }
+
    @Inject(method = "createArrowEntity", at = @At("RETURN"))
    private void greekgods$perfectShot(
       World world, LivingEntity shooter, ItemStack weapon, ItemStack projectile, boolean critical, CallbackInfoReturnable<ProjectileEntity> cir

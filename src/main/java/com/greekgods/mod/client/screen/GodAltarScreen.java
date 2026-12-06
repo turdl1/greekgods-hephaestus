@@ -25,12 +25,18 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
    private static final int TIP_SIZE = 9;
    private static final int REWARD_X = 150;
    private static final int REWARD_WIDTH = PANEL_WIDTH - REWARD_X - 8;
-   private static final int VOW_ROW_Y = 54;
-   private static final int VOW_ROW_STEP = 24;
+   private static final int VOW_ROW_Y = 52;
+   private static final int VOW_ROW_STEP = 20;
+   private static final int VOW_COLUMN_WIDTH = (PANEL_WIDTH - 12) / 2;
+   /** God tabs hang off the left edge of the panel. */
+   private static final int TAB_WIDTH = 66;
+   private static final int TAB_HEIGHT = 16;
+   private static final int TAB_STEP = 18;
 
    private final List<ButtonWidget> godTabs = new ArrayList<>();
    private final List<ButtonWidget> vowButtons = new ArrayList<>();
    private final List<ButtonWidget> offeringButtons = new ArrayList<>();
+   private final List<ButtonWidget> resetButtons = new ArrayList<>();
    private ButtonWidget vowsToggle;
 
    /** Open info box: offering slot index (>= 0), POWER_BOX, or -1. */
@@ -49,26 +55,38 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
    @Override
    protected void init() {
       super.init();
+      this.x = Math.max(TAB_WIDTH + 18, this.x + TAB_WIDTH / 2);
       this.godTabs.clear();
       this.vowButtons.clear();
       this.offeringButtons.clear();
+      this.resetButtons.clear();
 
       for (God god : God.values()) {
+         int tabY = this.y + 4 + god.ordinal() * TAB_STEP;
          this.godTabs.add(this.addDrawableChild(
             ButtonWidget.builder(Text.literal(god.displayName), b -> this.click(GodAltarScreenHandler.GOD_TAB_BUTTON + god.ordinal()))
-               .dimensions(this.x + 96 + god.ordinal() * 62, this.y + 3, 60, 14)
+               .dimensions(this.x - TAB_WIDTH, tabY, TAB_WIDTH, TAB_HEIGHT)
                .build()
          ));
+         ButtonWidget reset = ButtonWidget.builder(Text.literal("R").formatted(Formatting.RED), b -> this.click(GodAltarScreenHandler.RESET_BUTTON + god.ordinal()))
+            .dimensions(this.x - TAB_WIDTH - 16, tabY, 15, TAB_HEIGHT)
+            .tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.literal("Debug Totem: reset " + god.displayName + " to level 0")))
+            .build();
+         this.resetButtons.add(this.addDrawableChild(reset));
       }
 
       this.vowsToggle = this.addDrawableChild(
-         ButtonWidget.builder(Text.literal("Vows"), b -> this.click(GodAltarScreenHandler.VOWS_BUTTON)).dimensions(this.x + 284, this.y + 3, 32, 14).build()
+         ButtonWidget.builder(Text.literal("Vows"), b -> this.click(GodAltarScreenHandler.VOWS_BUTTON))
+            .dimensions(this.x - TAB_WIDTH, this.y + 8 + God.values().length * TAB_STEP, TAB_WIDTH, TAB_HEIGHT)
+            .build()
       );
 
       for (God god : God.values()) {
+         int column = god.ordinal() / 4;
+         int row = god.ordinal() % 4;
          this.vowButtons.add(this.addDrawableChild(
             ButtonWidget.builder(Text.literal("Take Vow"), b -> this.click(GodAltarScreenHandler.TAKE_VOW_BUTTON + god.ordinal()))
-               .dimensions(this.x + 236, this.y + VOW_ROW_Y - 5 + god.ordinal() * VOW_ROW_STEP, 76, 18)
+               .dimensions(this.x + 6 + column * VOW_COLUMN_WIDTH + VOW_COLUMN_WIDTH - 56, this.y + VOW_ROW_Y - 3 + row * VOW_ROW_STEP, 52, 16)
                .build()
          ));
       }
@@ -100,24 +118,28 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
    private void updateWidgets() {
       boolean vowMode = this.handler.isVowMode();
       God selected = this.handler.getSelectedGod();
+      boolean debug = this.client != null && com.greekgods.mod.util.DebugTotem.isHolding(this.client.player);
       for (God god : God.values()) {
          ButtonWidget tab = this.godTabs.get(god.ordinal());
          tab.active = vowMode || god != selected;
          tab.setMessage(god == selected && !vowMode ? Text.literal(god.displayName).formatted(god.formatting) : Text.literal(god.displayName));
 
+         this.resetButtons.get(god.ordinal()).visible = debug;
          ButtonWidget vow = this.vowButtons.get(god.ordinal());
          vow.visible = vowMode;
          God active = this.handler.getActiveVow();
          boolean available = this.handler.getGodLevel(god) >= GodProgression.VOW_LEVEL;
          boolean cooling = active != null && this.handler.getVowChangeSeconds() > 0;
          vow.active = available && active != god && !cooling;
-         vow.setMessage(Text.literal(active == god ? "Sworn" : (active == null ? "Take Vow" : "Switch")));
+         vow.setMessage(Text.literal(active == god ? "Sworn" : (active == null ? "Swear" : "Switch")));
       }
 
       this.vowsToggle.setMessage(Text.literal(vowMode ? "Back" : "Vows"));
       for (ButtonWidget button : this.offeringButtons) {
          button.visible = !vowMode;
       }
+
+      this.offeringButtons.get(1).setMessage(debug ? Text.literal("Level Up (Debug)").formatted(Formatting.LIGHT_PURPLE) : Text.translatable("greekgods.altar.confirm"));
    }
 
    // ---- geometry -------------------------------------------------------------------------------
@@ -186,9 +208,10 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
       if (index >= 0 && index < AltarLayout.SLOT_COUNT && !hovered.hasStack()) {
          AltarLayout.SlotSpec spec = this.handler.getOfferingSpec(index);
          if (spec != null) {
-            ItemStack ghost = new ItemStack(spec.item());
+            ItemStack ghost = spec.display(net.minecraft.util.Util.getMeasuringTimeMs() / 50L);
+            String label = spec.requirement().labelOrNull();
             context.drawTooltip(this.textRenderer, List.of(
-               ghost.getName(),
+               label != null ? Text.literal(label) : ghost.getName(),
                Text.literal("Needed: " + spec.count()).formatted(Formatting.GRAY),
                Text.literal("Click ? above the slot to see how to get it").formatted(Formatting.DARK_GRAY)
             ), mouseX, mouseY);
@@ -221,7 +244,7 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
             this.drawTipButton(context, left + tipX(i), top + tipY(i), this.tipAt(mouseX, mouseY) == i || this.openBox == i);
             AltarLayout.SlotSpec spec = this.handler.getOfferingSpec(i);
             if (spec != null && !slot.hasStack()) {
-               context.drawItem(new ItemStack(spec.item()), frameX + 1, frameY + 1);
+               context.drawItem(spec.display(net.minecraft.util.Util.getMeasuringTimeMs() / 50L), frameX + 1, frameY + 1);
                context.fill(frameX + 1, frameY + 1, frameX + 17, frameY + 17, 0x88A0A0A0);
                String count = Integer.toString(spec.count());
                context.getMatrices().push();
@@ -248,7 +271,7 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
       if (!vowMode) {
          context.fill(left + REWARD_X - 4, top + 42, left + PANEL_WIDTH - 5, top + BUTTON_Y - 2, 0xFFB8B8B8);
       } else {
-         context.fill(left + 4, top + VOW_ROW_Y - 8, left + PANEL_WIDTH - 4, top + VOW_ROW_Y + 3 * VOW_ROW_STEP - 6, 0xFFB8B8B8);
+         context.fill(left + 4, top + VOW_ROW_Y - 6, left + PANEL_WIDTH - 4, top + VOW_ROW_Y + 4 * VOW_ROW_STEP - 4, 0xFFB8B8B8);
       }
 
       context.fill(left + 4, top + GodAltarScreenHandler.INVENTORY_Y - 14, left + PANEL_WIDTH - 4, top + PANEL_HEIGHT - 4, 0xFFB8B8B8);
@@ -304,12 +327,12 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
 
    private void drawVowPanel(DrawContext context) {
       List<OrderedText> rules = this.textRenderer.wrapLines(
-         Text.literal("One vow at a time. A vow gives +2 hearts and the god's Vow Power, and unlocks Levels 9-10. Switching resets the old god to Level 7."),
+         Text.literal("One vow at a time: +2 hearts, the god's Vow Power, and Levels 9-10. Switching resets the old god to Level 7."),
          PANEL_WIDTH - 16
       );
-      int y = 21;
+      int y = 20;
       for (OrderedText line : rules) {
-         if (y > 40) {
+         if (y > 29) {
             break;
          }
 
@@ -318,31 +341,31 @@ public class GodAltarScreen extends HandledScreen<GodAltarScreenHandler> {
       }
 
       God active = this.handler.getActiveVow();
-      for (God god : God.values()) {
-         int rowY = VOW_ROW_Y + god.ordinal() * VOW_ROW_STEP;
-         int level = this.handler.getGodLevel(god);
-         context.drawText(this.textRenderer, Text.literal(god.displayName).formatted(Formatting.BOLD), 10, rowY - 2, god.color, false);
-         String state;
-         int color;
-         if (active == god) {
-            state = "Sworn - Level " + level;
-            color = 0xFF1E6B2A;
-         } else if (level >= GodProgression.VOW_LEVEL) {
-            state = "Available - Level " + level;
-            color = 0xFF303030;
-         } else {
-            state = "Locked - reach Level " + GodProgression.VOW_LEVEL + " (now " + level + ")";
-            color = 0xFF707070;
-         }
-
-         context.drawText(this.textRenderer, Text.literal(state), 10, rowY + 8, color, false);
-      }
-
       int seconds = this.handler.getVowChangeSeconds();
       String footer = active == null
          ? "You have not sworn a vow."
          : (seconds > 0 ? "You can change vows in " + seconds / 60 + "m " + seconds % 60 + "s." : "You may change your vow.");
-      context.drawText(this.textRenderer, Text.literal(footer), 8, VOW_ROW_Y + 3 * VOW_ROW_STEP - 2, 0xFF303030, false);
+      context.drawText(this.textRenderer, Text.literal(footer), 8, 38, 0xFF505050, false);
+      for (God god : God.values()) {
+         int columnX = 10 + god.ordinal() / 4 * VOW_COLUMN_WIDTH;
+         int rowY = VOW_ROW_Y + god.ordinal() % 4 * VOW_ROW_STEP;
+         int level = this.handler.getGodLevel(god);
+         context.drawText(this.textRenderer, Text.literal(god.displayName).formatted(Formatting.BOLD), columnX, rowY - 2, god.color, false);
+         String state;
+         int color;
+         if (active == god) {
+            state = "Sworn, Level " + level;
+            color = 0xFF1E6B2A;
+         } else if (level >= GodProgression.VOW_LEVEL) {
+            state = "Available, Level " + level;
+            color = 0xFF303030;
+         } else {
+            state = "Level " + level + " / " + GodProgression.VOW_LEVEL;
+            color = 0xFF707070;
+         }
+
+         context.drawText(this.textRenderer, Text.literal(state), columnX, rowY + 7, color, false);
+      }
    }
 
    private void drawInfoBox(DrawContext context, ItemStack icon, Text title, List<OrderedText> lines) {

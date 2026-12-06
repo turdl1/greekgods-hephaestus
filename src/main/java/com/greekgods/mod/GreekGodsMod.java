@@ -38,6 +38,9 @@ public class GreekGodsMod implements ModInitializer {
       ModSounds.init();
       ModEffects.init();
       ModItems.init();
+      com.greekgods.mod.registry.ModIdols.init();
+      com.greekgods.mod.registry.ModEntities.init();
+      com.greekgods.mod.brewing.Poisons.init();
       DemeterBlocks.init();
       ModFoods.init();
       MonsterEssenceDrops.init();
@@ -56,6 +59,13 @@ public class GreekGodsMod implements ModInitializer {
       AthenaPowers.register();
       DemeterPowers.register();
       ActivePowers.register();
+      com.greekgods.mod.powers.GodPassives.register();
+      com.greekgods.mod.powers.HermesPowers.register();
+      com.greekgods.mod.powers.ZeusPowers.register();
+      com.greekgods.mod.powers.DionysusPowers.register();
+      com.greekgods.mod.powers.PoseidonPowers.register();
+      com.greekgods.mod.powers.HadesPowers.register();
+      com.greekgods.mod.powers.Seasons.register();
       EnchantmentEffects.register();
       ModTrades.init();
       PlayerProgressionSync.registerServerEvents();

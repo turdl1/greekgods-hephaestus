@@ -1,0 +1,54 @@
+{
+   "criteria" : {
+      "has_greekgods_divine_shard_demeter" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:divine_shard_demeter"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_ichor_forging_template" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:ichor_forging_template"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_silver_helmet" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:silver_helmet"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:demeter_divine_helmet"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_divine_shard_demeter",
+         "has_greekgods_ichor_forging_template",
+         "has_greekgods_silver_helmet"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:demeter_divine_helmet"
+      ]
+   }
+}

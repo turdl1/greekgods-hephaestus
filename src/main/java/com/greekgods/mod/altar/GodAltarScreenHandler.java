@@ -8,12 +8,14 @@ import com.greekgods.mod.progression.GodProgression;
 import com.greekgods.mod.progression.VowSystem;
 import com.greekgods.mod.registry.ModBlocks;
 import com.greekgods.mod.registry.ModScreenHandlers;
+import com.greekgods.mod.util.DebugTotem;
 import com.greekgods.mod.util.PlayerProgressionSync;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
@@ -25,24 +27,26 @@ import net.minecraft.util.Formatting;
 
 /**
  * The altar serves every god. Tabs pick the god, arrows pick the level, and the Vows panel lets the player swear
- * (or switch) their single active vow.
+ * (or switch) their single active vow. Offerings stay in the altar (one set of slots per god level) until used.
  */
 public class GodAltarScreenHandler extends ScreenHandler {
+   public static final int GODS = God.values().length;
    public static final int CONFIRM_BUTTON = 0;
    public static final int PREVIOUS_BUTTON = 11;
    public static final int NEXT_BUTTON = 12;
    public static final int GOD_TAB_BUTTON = 20;
    public static final int VOWS_BUTTON = 30;
+   public static final int RESET_BUTTON = 40;
    public static final int TAKE_VOW_BUTTON = 100;
 
    public static final int PROP_GOD = 0;
    public static final int PROP_LEVEL = 1;
-   /** Properties 2..4 hold each god's completed level. */
+   /** Properties 2..(2 + gods - 1) hold each god's completed level. */
    public static final int PROP_GOD_LEVELS = 2;
-   public static final int PROP_VOW = 5;
-   public static final int PROP_VOW_MODE = 6;
-   public static final int PROP_VOW_CHANGE_SECONDS = 7;
-   private static final int PROP_COUNT = 8;
+   public static final int PROP_VOW = PROP_GOD_LEVELS + GODS;
+   public static final int PROP_VOW_MODE = PROP_VOW + 1;
+   public static final int PROP_VOW_CHANGE_SECONDS = PROP_VOW + 2;
+   private static final int PROP_COUNT = PROP_VOW + 3;
 
    // Layout (shared with GodAltarScreen). The whole panel is 226 px tall so the hotbar stays on screen at normal GUI scales.
    public static final int OFFERING_X = 9;
@@ -57,17 +61,19 @@ public class GodAltarScreenHandler extends ScreenHandler {
    private final GodAltarBlockEntity blockEntity;
    private final ServerPlayerEntity serverPlayer;
 
-   public GodAltarScreenHandler(int syncId, PlayerInventory playerInventory, Inventory offeringInventory, GodAltarBlockEntity blockEntity) {
+   public GodAltarScreenHandler(int syncId, PlayerInventory playerInventory, Inventory clientInventory, GodAltarBlockEntity blockEntity) {
       super(ModScreenHandlers.GOD_ALTAR_SCREEN_HANDLER, syncId);
-      this.offeringInventory = offeringInventory;
       this.blockEntity = blockEntity;
       this.serverPlayer = playerInventory.player instanceof ServerPlayerEntity sp ? sp : null;
       this.propertyDelegate = new ArrayPropertyDelegate(PROP_COUNT);
       this.propertyDelegate.set(PROP_LEVEL, 1);
-      if (playerInventory.player instanceof ServerPlayerEntity player) {
-         GodPlayerData data = PlayerProgressionSync.get(player);
-         God start = data.activeVow != null ? data.activeVow : God.HEPHAESTUS;
-         this.refresh(player, data);
+      this.offeringInventory = blockEntity != null
+         ? blockEntity.view(this::storageKey)
+         : (clientInventory != null ? clientInventory : new SimpleInventory(AltarLayout.SLOT_COUNT));
+      if (this.serverPlayer != null) {
+         GodPlayerData data = PlayerProgressionSync.get(this.serverPlayer);
+         God start = data.lastAltarGod != null ? data.lastAltarGod : (data.activeVow != null ? data.activeVow : God.HEPHAESTUS);
+         this.refresh(this.serverPlayer, data);
          this.selectGod(start, data);
       }
 
@@ -75,7 +81,7 @@ public class GodAltarScreenHandler extends ScreenHandler {
 
       for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
          final int index = i;
-         this.addSlot(new Slot(offeringInventory, index, OFFERING_X + i % 6 * OFFERING_STEP_X, OFFERING_Y + i / 6 * OFFERING_STEP_Y) {
+         this.addSlot(new Slot(this.offeringInventory, index, OFFERING_X + i % 6 * OFFERING_STEP_X, OFFERING_Y + i / 6 * OFFERING_STEP_Y) {
             private AltarLayout.SlotSpec spec() {
                return GodAltarScreenHandler.this.isVowMode() ? null : GodAltarScreenHandler.this.getOfferingSpec(index);
             }
@@ -88,7 +94,12 @@ public class GodAltarScreenHandler extends ScreenHandler {
             @Override
             public boolean canInsert(ItemStack stack) {
                AltarLayout.SlotSpec spec = this.spec();
-               return spec != null && stack.isOf(spec.item());
+               return spec != null && spec.accepts(stack);
+            }
+
+            @Override
+            public boolean canTakeItems(PlayerEntity player) {
+               return !GodAltarScreenHandler.this.isVowMode();
             }
 
             @Override
@@ -99,7 +110,7 @@ public class GodAltarScreenHandler extends ScreenHandler {
 
             @Override
             public int getMaxItemCount(ItemStack stack) {
-               return this.canInsert(stack) ? this.getMaxItemCount() : 0;
+               return this.canInsert(stack) ? Math.min(this.getMaxItemCount(), stack.getMaxCount()) : 0;
             }
          });
       }
@@ -115,6 +126,10 @@ public class GodAltarScreenHandler extends ScreenHandler {
       }
    }
 
+   private String storageKey() {
+      return this.getSelectedGod().id + ":" + this.getSelectedLevel();
+   }
+
    // ---- synced state ---------------------------------------------------------------------------
 
    public God getSelectedGod() {
@@ -122,7 +137,7 @@ public class GodAltarScreenHandler extends ScreenHandler {
    }
 
    public int getSelectedLevel() {
-      return this.propertyDelegate.get(PROP_LEVEL);
+      return Math.max(1, this.propertyDelegate.get(PROP_LEVEL));
    }
 
    public int getGodLevel(God god) {
@@ -173,7 +188,28 @@ public class GodAltarScreenHandler extends ScreenHandler {
 
    private void selectGod(God god, GodPlayerData data) {
       this.propertyDelegate.set(PROP_GOD, god.ordinal());
-      this.propertyDelegate.set(PROP_LEVEL, Math.min(GodProgression.MAX_LEVEL, data.getLevel(god) + 1));
+      this.selectLevel(Math.min(GodProgression.MAX_LEVEL, data.getLevel(god) + 1));
+   }
+
+   private void selectLevel(int level) {
+      this.propertyDelegate.set(PROP_LEVEL, level);
+      this.ejectMismatched();
+   }
+
+   /** Items that no longer fit the level's offering (e.g. after an update changed it) go back to the player. */
+   private void ejectMismatched() {
+      if (this.serverPlayer == null || this.blockEntity == null) {
+         return;
+      }
+
+      for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+         ItemStack stack = this.offeringInventory.getStack(i);
+         AltarLayout.SlotSpec spec = this.getOfferingSpec(i);
+         if (!stack.isEmpty() && (spec == null || !spec.accepts(stack))) {
+            this.offeringInventory.setStack(i, ItemStack.EMPTY);
+            this.serverPlayer.getInventory().offerOrDrop(stack);
+         }
+      }
    }
 
    @Override
@@ -196,20 +232,36 @@ public class GodAltarScreenHandler extends ScreenHandler {
       GodPlayerData data = PlayerProgressionSync.get(serverPlayer);
       this.refresh(serverPlayer, data);
 
-      if (id >= GOD_TAB_BUTTON && id < GOD_TAB_BUTTON + God.values().length) {
-         this.returnOfferingItems(serverPlayer);
-         this.selectGod(God.byOrdinal(id - GOD_TAB_BUTTON), data);
+      if (id >= GOD_TAB_BUTTON && id < GOD_TAB_BUTTON + GODS) {
+         God god = God.byOrdinal(id - GOD_TAB_BUTTON);
          this.propertyDelegate.set(PROP_VOW_MODE, 0);
+         this.selectGod(god, data);
+         data.lastAltarGod = god;
+         PlayerProgressionSync.markDirty(serverPlayer);
+         return true;
+      }
+
+      if (id >= RESET_BUTTON && id < RESET_BUTTON + GODS) {
+         if (!DebugTotem.isHolding(serverPlayer)) {
+            return false;
+         }
+
+         God god = God.byOrdinal(id - RESET_BUTTON);
+         VowSystem.resetGod(serverPlayer, god);
+         this.refresh(serverPlayer, data);
+         if (this.getSelectedGod() == god) {
+            this.selectGod(god, data);
+         }
+
          return true;
       }
 
       if (id == VOWS_BUTTON) {
-         this.returnOfferingItems(serverPlayer);
          this.propertyDelegate.set(PROP_VOW_MODE, this.isVowMode() ? 0 : 1);
          return true;
       }
 
-      if (id >= TAKE_VOW_BUTTON && id < TAKE_VOW_BUTTON + God.values().length) {
+      if (id >= TAKE_VOW_BUTTON && id < TAKE_VOW_BUTTON + GODS) {
          God god = God.byOrdinal(id - TAKE_VOW_BUTTON);
          String error = VowSystem.takeVow(serverPlayer, god);
          if (error != null) {
@@ -229,8 +281,7 @@ public class GodAltarScreenHandler extends ScreenHandler {
          int target = current + (id == PREVIOUS_BUTTON ? -1 : 1);
          int max = Math.min(GodProgression.MAX_LEVEL, data.getLevel(this.getSelectedGod()) + 1);
          if (target >= 1 && target <= max && target != current) {
-            this.returnOfferingItems(serverPlayer);
-            this.propertyDelegate.set(PROP_LEVEL, target);
+            this.selectLevel(target);
          }
 
          return true;
@@ -245,37 +296,39 @@ public class GodAltarScreenHandler extends ScreenHandler {
          return false;
       }
 
+      boolean free = DebugTotem.isHolding(serverPlayer);
       List<ItemStack> offered = new ArrayList<>(this.getOfferingSlotCount());
       for (int i = 0; i < this.getOfferingSlotCount(); i++) {
          offered.add(this.offeringInventory.getStack(i));
       }
 
-      String error = BlessingRewardSystem.attemptCompleteLevel(serverPlayer, data, entry, offered);
+      String error = BlessingRewardSystem.attemptCompleteLevel(serverPlayer, data, entry, offered, free);
       if (error != null) {
          serverPlayer.sendMessage(Text.literal(error).formatted(Formatting.RED), true);
          return false;
       }
 
-      BlessingRewardSystem.consumeOffering(entry, offered);
+      if (!free) {
+         BlessingRewardSystem.consumeOffering(entry, offered);
+         for (int i = 0; i < offered.size(); i++) {
+            this.offeringInventory.setStack(i, offered.get(i));
+         }
+      }
+
+      // Anything left (kept items such as Zeus's mob head) goes back to the player.
+      for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+         ItemStack left = this.offeringInventory.getStack(i);
+         if (!left.isEmpty()) {
+            this.offeringInventory.setStack(i, ItemStack.EMPTY);
+            serverPlayer.getInventory().offerOrDrop(left);
+         }
+      }
+
       this.offeringInventory.markDirty();
       this.refresh(serverPlayer, data);
       this.selectGod(entry.god, data);
       serverPlayer.sendMessage(Text.translatable("greekgods.altar.success", entry.displayName), true);
       return true;
-   }
-
-   private void returnOfferingItems(PlayerEntity player) {
-      for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
-         ItemStack stack = this.offeringInventory.getStack(i);
-         if (!stack.isEmpty()) {
-            this.offeringInventory.setStack(i, ItemStack.EMPTY);
-            if (!player.getInventory().insertStack(stack)) {
-               player.dropItem(stack, false);
-            }
-         }
-      }
-
-      this.offeringInventory.markDirty();
    }
 
    @Override
@@ -316,14 +369,6 @@ public class GodAltarScreenHandler extends ScreenHandler {
       }
 
       return original;
-   }
-
-   @Override
-   public void onClosed(PlayerEntity player) {
-      super.onClosed(player);
-      if (!player.getWorld().isClient) {
-         this.returnOfferingItems(player);
-      }
    }
 
    @Override

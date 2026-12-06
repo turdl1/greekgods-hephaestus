@@ -1,0 +1,32 @@
+{
+   "criteria" : {
+      "has_greekgods_steel_ingot" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:steel_ingot"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:steel_helmet"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_steel_ingot"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:steel_helmet"
+      ]
+   }
+}

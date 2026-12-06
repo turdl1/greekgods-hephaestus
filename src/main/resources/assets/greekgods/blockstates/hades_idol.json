@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"greekgods:block/hades_idol"},"facing=east":{"model":"greekgods:block/hades_idol","y":90},"facing=south":{"model":"greekgods:block/hades_idol","y":180},"facing=west":{"model":"greekgods:block/hades_idol","y":270}}}

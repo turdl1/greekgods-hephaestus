@@ -3,13 +3,13 @@
   
   "supported_items": "#greekgods:enchantable/ranged",
   "weight": 3,
-  "max_level": 3,
+  "max_level": 2,
   "min_cost": { "base": 1, "per_level_above_first": 7 },
   "max_cost": { "base": 51, "per_level_above_first": 7 },
   "anvil_cost": 4,
   "slots": ["mainhand"],
   "effects": {
-    "minecraft:projectile_count": [ { "effect": { "type": "minecraft:add", "value": { "type": "minecraft:linear", "base": 1.0, "per_level_above_first": 1.0 } } } ],
-    "minecraft:projectile_spread": [ { "effect": { "type": "minecraft:add", "value": { "type": "minecraft:linear", "base": 6.0, "per_level_above_first": 3.0 } } } ]
+    "minecraft:projectile_count": [ { "effect": { "type": "minecraft:add", "value": { "type": "minecraft:linear", "base": 2.0, "per_level_above_first": 2.0 } } } ],
+    "minecraft:projectile_spread": [ { "effect": { "type": "minecraft:add", "value": { "type": "minecraft:linear", "base": 4.0, "per_level_above_first": 1.0 } } } ]
   }
 }

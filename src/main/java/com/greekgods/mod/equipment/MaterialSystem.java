@@ -29,6 +29,11 @@ public final class MaterialSystem {
    public static final ArmorMaterial HEPHAESTUS_DIVINE_ARMOR = buildDivineArmorMaterial("hephaestus_divine", SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE);
    public static final ArmorMaterial ATHENA_DIVINE_ARMOR = buildDivineArmorMaterial("athena_divine", SoundEvents.ITEM_ARMOR_EQUIP_IRON);
    public static final ArmorMaterial DEMETER_DIVINE_ARMOR = buildDivineArmorMaterial("demeter_divine", SoundEvents.ITEM_ARMOR_EQUIP_GOLD);
+   public static final ArmorMaterial HERMES_DIVINE_ARMOR = buildDivineArmorMaterial("hermes_divine", SoundEvents.ITEM_ARMOR_EQUIP_LEATHER);
+   public static final ArmorMaterial ZEUS_DIVINE_ARMOR = buildDivineArmorMaterial("zeus_divine", SoundEvents.ITEM_ARMOR_EQUIP_IRON);
+   public static final ArmorMaterial DIONYSUS_DIVINE_ARMOR = buildDivineArmorMaterial("dionysus_divine", SoundEvents.ITEM_ARMOR_EQUIP_GOLD);
+   public static final ArmorMaterial POSEIDON_DIVINE_ARMOR = buildDivineArmorMaterial("poseidon_divine", SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND);
+   public static final ArmorMaterial HADES_DIVINE_ARMOR = buildDivineArmorMaterial("hades_divine", SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE);
 
    private MaterialSystem() {
    }

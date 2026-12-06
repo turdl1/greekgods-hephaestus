@@ -1,7 +1,7 @@
 {
   "description": { "translate": "enchantment.greekgods.afterburn" },
   
-  "supported_items": "#greekgods:enchantable/melee",
+  "supported_items": "#greekgods:enchantable/afterburn",
   "weight": 2,
   "max_level": 3,
   "min_cost": { "base": 1, "per_level_above_first": 7 },

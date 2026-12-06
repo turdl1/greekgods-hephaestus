@@ -9,8 +9,17 @@ import com.greekgods.mod.equipment.IchorForging;
 import com.greekgods.mod.god.God;
 import com.greekgods.mod.mixin.client.HandledScreenAccessor;
 import com.greekgods.mod.network.ModNetworking;
-import com.greekgods.mod.powers.ActivePowers;
-import com.greekgods.mod.powers.EnchantmentEffects;
+import com.greekgods.mod.client.ui.PowerButton;
+import com.greekgods.mod.powers.Powers;
+import com.greekgods.mod.powers.Seasons;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.item.Items;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.StringVisitable;
+import net.minecraft.text.Style;
 import com.greekgods.mod.powers.ItemBreakage;
 import com.greekgods.mod.registry.ModScreenHandlers;
 import com.greekgods.mod.util.RecipeGates;
@@ -50,13 +59,18 @@ import org.lwjgl.glfw.GLFW;
 
 public class GreekGodsModClient implements ClientModInitializer {
    public static final String VERSION_LABEL = "Greek Gods v1.1";
+   private static final int TOOLTIP_WIDTH = 220;
    private static KeyBinding vowPowerKey;
-   private static KeyBinding frostKey;
-   private static boolean jumpWasDown;
-   private static boolean doubleJumpReady;
+   private static KeyBinding boundPowerKey;
+   private static final Map<String, KeyBinding> POWER_KEYS = new LinkedHashMap<>();
 
    @Override
    public void onInitializeClient() {
+      com.greekgods.mod.registry.ModEntities.SPEARS.forEach(
+         (item, type) -> net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
+            type, context -> new com.greekgods.mod.client.render.SpearEntityRenderer(context, item)
+         )
+      );
       HandledScreens.register(ModScreenHandlers.GOD_ALTAR_SCREEN_HANDLER, GodAltarScreen::new);
       HandledScreens.register(ModScreenHandlers.ALLOY_FORGE_SCREEN_HANDLER, AlloyForgeScreen::new);
       HandledScreens.register(ModScreenHandlers.FLETCHING_TABLE_SCREEN_HANDLER, FletchingTableScreen::new);
@@ -65,10 +79,31 @@ public class GreekGodsModClient implements ClientModInitializer {
       );
 
       ClientPlayNetworking.registerGlobalReceiver(ModNetworking.GodSyncPayload.ID, (payload, context) -> ClientGodData.apply(payload));
-      ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientGodData.reset());
+      ClientPlayNetworking.registerGlobalReceiver(ModNetworking.SeasonPayload.ID, (payload, context) -> {
+         int before = Seasons.ACTIVE;
+         ClientGodData.applySeason(payload);
+         Seasons.ACTIVE = payload.season();
+         MinecraftClient client = context.client();
+         if (before != payload.season() && client.worldRenderer != null && client.world != null) {
+            client.worldRenderer.reload();
+         }
+      });
+      ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+         ClientGodData.reset();
+         Seasons.ACTIVE = Seasons.NONE;
+      });
+      HudRenderCallback.EVENT.register((context, tickCounter) -> drawSeason(context));
 
       vowPowerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.greekgods.vow_power", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "category.greekgods"));
-      frostKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.greekgods.frost_wave", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.greekgods"));
+      boundPowerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.greekgods.bound_power", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.greekgods"));
+      for (Powers.Power power : Powers.ALL.values()) {
+         if (power.active()) {
+            POWER_KEYS.put(power.id(), KeyBindingHelper.registerKeyBinding(
+               new KeyBinding("key.greekgods.power." + power.id(), InputUtil.Type.KEYSYM, InputUtil.UNKNOWN_KEY.getCode(), "category.greekgods")
+            ));
+         }
+      }
+
       ClientTickEvents.END_CLIENT_TICK.register(GreekGodsModClient::tick);
 
       ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -81,96 +116,118 @@ public class GreekGodsModClient implements ClientModInitializer {
          }
       });
 
-      ItemTooltipCallback.EVENT.register((stack, tooltipContext, type, lines) -> addTooltip(stack, lines));
+      ItemTooltipCallback.EVENT.register((stack, tooltipContext, type, lines) -> {
+         addTooltip(stack, lines);
+         wrapTooltip(lines);
+      });
    }
 
    // ---- abilities ------------------------------------------------------------------------------
 
-   private static void useAbility(int ability) {
-      ClientPlayNetworking.send(new ModNetworking.UseAbilityPayload(ability));
+   private static void useAbility(String power) {
+      ClientPlayNetworking.send(new ModNetworking.UseAbilityPayload(power));
    }
 
    private static void tick(MinecraftClient client) {
       ClientGodData.tick();
-      ClientPlayerEntity player = client.player;
-      if (player == null) {
+      if (client.player == null) {
          return;
       }
 
       while (vowPowerKey.wasPressed()) {
-         useAbility(ActivePowers.VOW_POWER);
+         useAbility("");
       }
 
-      while (frostKey.wasPressed()) {
-         useAbility(ActivePowers.FROST_WAVE);
+      while (boundPowerKey.wasPressed()) {
+         String bound = ClientConfig.boundPower();
+         Powers.Power power = Powers.byId(bound);
+         if (power != null && ClientGodData.has(power)) {
+            useAbility(bound);
+         } else {
+            client.player.sendMessage(Text.literal("No power bound. Open your inventory and click the small box on a power button.").formatted(Formatting.GRAY), true);
+         }
       }
 
-      // Riptide boots: press jump again in mid-air (in rain) for a second jump.
-      boolean jumpDown = client.options.jumpKey.isPressed();
-      if (player.isOnGround() || player.isTouchingWater() || player.isClimbing()) {
-         doubleJumpReady = true;
-      } else if (jumpDown
-         && !jumpWasDown
-         && doubleJumpReady
-         && !player.getAbilities().flying
-         && !player.hasVehicle()
-         && EnchantmentEffects.canDoubleJump(player)) {
-         doubleJumpReady = false;
-         player.setVelocity(player.getVelocity().x, EnchantmentEffects.doubleJumpVelocity(player), player.getVelocity().z);
-         player.fallDistance = 0.0F;
-         ClientPlayNetworking.send(new ModNetworking.DoubleJumpPayload());
+      POWER_KEYS.forEach((id, key) -> {
+         while (key.wasPressed()) {
+            useAbility(id);
+         }
+      });
+      HermesMovement.tick(client);
+   }
+
+   /** Powers shown in the inventory: every unlocked power you can use or that has a cooldown. */
+   private static List<Powers.Power> shownPowers() {
+      List<Powers.Power> list = new ArrayList<>();
+      for (Powers.Power power : Powers.ALL.values()) {
+         if ((power.active() || power.hasCooldown()) && ClientGodData.has(power)) {
+            list.add(power);
+         }
       }
 
-      jumpWasDown = jumpDown;
+      return list;
    }
 
    private static void addPowerButtons(InventoryScreen screen) {
       HandledScreenAccessor accessor = (HandledScreenAccessor)screen;
-      ButtonWidget vow = ButtonWidget.builder(Text.literal("Vow Power"), b -> useAbility(ActivePowers.VOW_POWER)).dimensions(0, 0, 104, 16).build();
-      ButtonWidget vowHelp = ButtonWidget.builder(Text.literal("?"), b -> {}).dimensions(0, 0, 16, 16).build();
-      ButtonWidget frost = ButtonWidget.builder(Text.literal("Frost Wave"), b -> useAbility(ActivePowers.FROST_WAVE)).dimensions(0, 0, 36, 16).build();
-      ButtonWidget frostHelp = ButtonWidget.builder(Text.literal("?"), b -> {}).dimensions(0, 0, 16, 16).build();
-      frostHelp.setTooltip(Tooltip.of(Text.literal("Frost Wave (Demeter Level 6, key G, 45 s cooldown)\n" + ActivePowers.FROST_DESCRIPTION)));
-      List<net.minecraft.client.gui.widget.ClickableWidget> buttons = Screens.getButtons(screen);
-      buttons.add(vow);
-      buttons.add(vowHelp);
-      buttons.add(frost);
-      buttons.add(frostHelp);
-
+      List<net.minecraft.client.gui.widget.ClickableWidget> widgets = Screens.getButtons(screen);
+      List<PowerButton> buttons = new ArrayList<>();
+      ButtonWidget none = ButtonWidget.builder(Text.literal("No powers yet").formatted(Formatting.GRAY), b -> {}).dimensions(0, 0, 100, 16).build();
+      none.active = false;
+      none.setTooltip(Tooltip.of(Text.literal("Powers come from the God Altar. Vow powers need the god's vow (Vows panel).")));
+      widgets.add(none);
+      String[] shown = {""};
       Runnable update = () -> {
-         int left = accessor.greekgods$getX();
-         int top = accessor.greekgods$getY() - 18;
-         vow.setPosition(left, top);
-         vowHelp.setPosition(left + 105, top);
-         frost.setPosition(left + 124, top);
-         frostHelp.setPosition(left + 161, top);
-
-         God god = ClientGodData.activeVow();
-         int vowCooldown = ClientGodData.vowCooldownSeconds();
-         if (god == null) {
-            vow.setMessage(Text.literal("No Vow").formatted(Formatting.GRAY));
-            vow.active = false;
-            vowHelp.setTooltip(Tooltip.of(Text.literal(
-               "Vow Power: reach Level 8 with a god, then swear their vow in the God Altar's Vows panel. Only one vow can be active. Key: V."
-            )));
-         } else {
-            String name = ActivePowers.powerName(god);
-            vow.setMessage(vowCooldown > 0 ? Text.literal(name + " " + vowCooldown + "s").formatted(Formatting.GRAY) : Text.literal(name).formatted(god.formatting));
-            vow.active = vowCooldown <= 0;
-            vowHelp.setTooltip(Tooltip.of(Text.literal(
-               name + " (" + god.displayName + "'s Vow, key V, " + ActivePowers.vowCooldownTicks(god) / 20 + " s cooldown)\n" + ActivePowers.powerDescription(god)
-            )));
+         List<Powers.Power> powers = shownPowers();
+         String signature = powers.stream().map(Powers.Power::id).reduce("", (a, b) -> a + "," + b);
+         if (!signature.equals(shown[0])) {
+            shown[0] = signature;
+            widgets.removeAll(buttons);
+            buttons.clear();
+            int width = powers.size() <= 1 ? 120 : Math.max(60, 176 / powers.size() - 2);
+            for (Powers.Power power : powers) {
+               PowerButton button = new PowerButton(power, width, GreekGodsModClient::useAbility);
+               buttons.add(button);
+               widgets.add(button);
+            }
          }
 
-         boolean hasFrost = ClientGodData.hasFlag(ActivePowers.FROST_FLAG);
-         int frostCooldown = ClientGodData.frostCooldownSeconds();
-         frost.visible = hasFrost;
-         frostHelp.visible = hasFrost;
-         frost.active = frostCooldown <= 0;
-         frost.setMessage(frostCooldown > 0 ? Text.literal(frostCooldown + "s").formatted(Formatting.GRAY) : Text.literal("Frost").formatted(Formatting.AQUA));
+         int left = accessor.greekgods$getX();
+         int top = accessor.greekgods$getY() - 18;
+         none.visible = buttons.isEmpty();
+         none.setPosition(left, top);
+         int x = left;
+         String keyName = boundPowerKey.getBoundKeyLocalizedText().getString();
+         for (PowerButton button : buttons) {
+            button.setPosition(x, top);
+            button.update(keyName);
+            x += button.getWidth() + 2;
+         }
       };
       update.run();
       ScreenEvents.afterTick(screen).register(s -> update.run());
+   }
+
+   // ---- season icon ----------------------------------------------------------------------------
+
+   private static void drawSeason(net.minecraft.client.gui.DrawContext context) {
+      MinecraftClient client = MinecraftClient.getInstance();
+      int season = ClientGodData.season();
+      if (season < 0 || client.options.hudHidden || client.player == null) {
+         return;
+      }
+
+      ItemStack icon = new ItemStack(switch (season) {
+         case Seasons.SPRING -> Items.PINK_PETALS;
+         case Seasons.SUMMER -> Items.SUNFLOWER;
+         case Seasons.AUTUMN -> Items.PUMPKIN;
+         default -> Items.SNOWBALL;
+      });
+      String name = Seasons.NAMES[season];
+      int width = 20 + client.textRenderer.getWidth(name);
+      int x = (context.getScaledWindowWidth() - width) / 2 + 120;
+      context.drawItem(icon, x, 2);
+      context.drawTextWithShadow(client.textRenderer, Text.literal(name).formatted(Seasons.COLORS[season]), x + 19, 6, 0xFFFFFFFF);
    }
 
    // ---- tooltips -------------------------------------------------------------------------------
@@ -178,6 +235,15 @@ public class GreekGodsModClient implements ClientModInitializer {
    private static void addTooltip(ItemStack stack, List<Text> lines) {
       if (ItemBreakage.isBroken(stack)) {
          lines.add(Text.literal("Broken - repair it at an anvil to use it again").formatted(Formatting.RED));
+      }
+
+      com.greekgods.mod.brewing.Poisons.Coating coating = stack.get(com.greekgods.mod.brewing.Poisons.COATING);
+      if (coating != null) {
+         lines.add(Text.literal("Coated with " + com.greekgods.mod.brewing.Poisons.name(coating.potion()) + " (" + coating.charges() + " hits)").formatted(Formatting.DARK_GREEN));
+      }
+
+      if (com.greekgods.mod.brewing.Poisons.isDrinkablePoison(stack)) {
+         lines.add(Text.literal("Can't be drunk: right-click a weapon with it in your inventory, or use it with the weapon in your other hand").formatted(Formatting.GRAY));
       }
 
       if (IchorForging.isForged(stack)) {
@@ -202,12 +268,8 @@ public class GreekGodsModClient implements ClientModInitializer {
 
       if (id.getNamespace().equals("greekgods")) {
          String metalLine = metalTooltipKey(id.getPath());
-         if (metalLine != null) {
+         if (metalLine != null && net.minecraft.util.Language.getInstance().hasTranslation(metalLine)) {
             details.add(Text.translatable(metalLine).formatted(Formatting.GRAY));
-         }
-
-         if (id.getPath().equals("monster_book")) {
-            details.add(Text.translatable("greekgods.book.open").formatted(Formatting.GRAY));
          }
 
          String key = "tooltip.greekgods." + id.getPath();
@@ -230,10 +292,39 @@ public class GreekGodsModClient implements ClientModInitializer {
       }
    }
 
+   /** Splits long tooltip lines (after the item name) so tooltips stay narrow. */
+   private static void wrapTooltip(List<Text> lines) {
+      MinecraftClient client = MinecraftClient.getInstance();
+      if (client.textRenderer == null) {
+         return;
+      }
+
+      for (int i = lines.size() - 1; i >= 1; i--) {
+         Text line = lines.get(i);
+         if (client.textRenderer.getWidth(line) <= TOOLTIP_WIDTH) {
+            continue;
+         }
+
+         List<StringVisitable> parts = client.textRenderer.getTextHandler().wrapLines(line, TOOLTIP_WIDTH, Style.EMPTY);
+         List<Text> wrapped = new ArrayList<>(parts.size());
+         for (StringVisitable part : parts) {
+            MutableText text = Text.empty();
+            part.visit((style, string) -> {
+               text.append(Text.literal(string).setStyle(style));
+               return Optional.empty();
+            }, Style.EMPTY);
+            wrapped.add(text);
+         }
+
+         lines.remove(i);
+         lines.addAll(i, wrapped);
+      }
+   }
+
    private static void addEnchantmentDetails(ItemEnchantmentsComponent enchantments, List<Text> details) {
       for (Object2IntMap.Entry<RegistryEntry<Enchantment>> entry : enchantments.getEnchantmentEntries()) {
          AthenaEnchanting.Info info = AthenaEnchanting.info(entry.getKey());
-         if (info != null) {
+         if (info != null && !info.description().isEmpty()) {
             details.add(Text.literal(info.name() + ": ").formatted(Formatting.AQUA).append(Text.literal(info.description()).formatted(Formatting.GRAY)));
          }
       }

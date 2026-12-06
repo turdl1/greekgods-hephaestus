@@ -1,0 +1,32 @@
+{
+   "criteria" : {
+      "has_greekgods_silver_ore" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:silver_ore"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:silver_ingot_from_blasting_silver_ore"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_silver_ore"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:silver_ingot_from_blasting_silver_ore"
+      ]
+   }
+}

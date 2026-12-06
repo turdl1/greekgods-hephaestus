@@ -23,6 +23,11 @@ public final class GodProgression {
       HephaestusProgression.register();
       AthenaProgression.register();
       DemeterProgression.register();
+      HermesProgression.register();
+      ZeusProgression.register();
+      DionysusProgression.register();
+      PoseidonProgression.register();
+      HadesProgression.register();
       for (God god : God.values()) {
          if (levels(god).size() != MAX_LEVEL) {
             throw new IllegalStateException(god.displayName + " has " + levels(god).size() + " altar levels; expected " + MAX_LEVEL);

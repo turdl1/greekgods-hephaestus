@@ -5,29 +5,46 @@
   "refmap": "greekgods-refmap.json",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ArrowEntityMixin",
     "AnimalEntityMixin",
     "AnvilScreenHandlerMixin",
     "ApplyEffectsConsumeEffectMixin",
+    "BiomeMixin",
     "BlockDropsMixin",
     "BowItemMixin",
+    "BrewingStandBlockEntityMixin",
+    "BrewingStandScreenHandlerMixin",
     "CakeBlockMixin",
     "CraftingScreenHandlerMixin",
+    "CropGrowthMixin",
+    "CropMoistureMixin",
+    "CropSoilMixin",
     "EnchantmentHelperMixin",
     "EnchantmentScreenHandlerMixin",
     "EntityDeflectionMixin",
     "FishingBobberEntityMixin",
     "ItemStackMixin",
     "LivingEntityMixin",
+    "MerchantScreenHandlerMixin",
     "MetalArrowHitMixin",
     "PersistentProjectileEntityMixin",
+    "PiglinBrainMixin",
     "PlayerEntityMixin",
+    "PotionContentsComponentMixin",
     "RangedWeaponItemMixin",
     "SmithingScreenHandlerMixin",
-    "TridentEntityMixin"
+    "TridentEntityMixin",
+    "VillagerEntityMixin"
   ],
   "client": [
+    "client.ArrowEntityRendererMixin",
+    "client.ArrowEntityRenderStateMixin",
+    "client.HeldItemRendererMixin",
     "client.MinecraftClientMixin",
-    "client.HandledScreenAccessor"
+    "client.BrewingStandScreenMixin",
+    "client.HandledScreenAccessor",
+    "client.InGameHudMixin",
+    "client.MerchantScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

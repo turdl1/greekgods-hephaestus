@@ -31,8 +31,9 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Athena's anvil: no "Too Expensive" (cost capped at 30 levels, halved with Mastery), no prior-work penalty,
- * enchantments must be unlocked through Athena, and repairing indestructible gear with materials costs no XP.
+ * Athena's anvil: no "Too Expensive" (cost capped at 30 levels, halved with Mastery), no prior-work penalty, ranks and
+ * enchantment count capped by Athena level, +2 levels per enchantment already on the item, and repairing indestructible
+ * gear with materials costs no XP.
  */
 @Mixin(AnvilScreenHandler.class)
 public abstract class AnvilScreenHandlerMixin extends ForgingScreenHandler {
@@ -85,9 +86,28 @@ public abstract class AnvilScreenHandlerMixin extends ForgingScreenHandler {
 
       ItemStack left = this.input.getStack(0);
       ItemStack right = this.input.getStack(1);
+      ItemEnchantmentsComponent before = EnchantmentHelper.getEnchantments(left);
+      ItemEnchantmentsComponent after = EnchantmentHelper.getEnchantments(output);
+      boolean addsEnchantments = false;
+      for (Object2IntMap.Entry<RegistryEntry<Enchantment>> entry : after.getEnchantmentEntries()) {
+         if (entry.getIntValue() > before.getLevel(entry.getKey())) {
+            addsEnchantments = true;
+         }
+      }
+
+      if (this.player instanceof ServerPlayerEntity serverPlayer) {
+         GodPlayerData data = PlayerProgressionSync.get(serverPlayer);
+         // The enchantment count cap applies in creative too.
+         if (after.getSize() > Math.max(before.getSize(), AthenaEnchanting.maxCount(data))) {
+            this.output.setStack(0, ItemStack.EMPTY);
+            this.levelCost.set(0);
+            this.sendContentUpdates();
+            return;
+         }
+      }
+
       if (this.player instanceof ServerPlayerEntity serverPlayer && !serverPlayer.getAbilities().creativeMode) {
          GodPlayerData data = PlayerProgressionSync.get(serverPlayer);
-         ItemEnchantmentsComponent before = EnchantmentHelper.getEnchantments(left);
          for (Object2IntMap.Entry<RegistryEntry<Enchantment>> entry : EnchantmentHelper.getEnchantments(output).getEnchantmentEntries()) {
             if (entry.getIntValue() > before.getLevel(entry.getKey()) && !AthenaEnchanting.allowed(data, entry.getKey(), entry.getIntValue())) {
                this.output.setStack(0, ItemStack.EMPTY);
@@ -99,7 +119,12 @@ public abstract class AnvilScreenHandlerMixin extends ForgingScreenHandler {
       }
 
       output.set(DataComponentTypes.REPAIR_COST, 0);
-      this.levelCost.set(this.greekgods$cap(this.levelCost.get()));
+      int cost = this.greekgods$cap(this.levelCost.get());
+      if (addsEnchantments) {
+         cost += 2 * before.getSize(); // each enchantment already on the item makes the next one dearer
+      }
+
+      this.levelCost.set(cost);
       if (ItemBreakage.isIndestructible(left) && !right.isEmpty() && left.canRepairWith(right)) {
          this.levelCost.set(0);
       }

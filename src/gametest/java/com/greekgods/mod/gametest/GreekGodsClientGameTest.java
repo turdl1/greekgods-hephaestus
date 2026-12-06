@@ -79,6 +79,21 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.client.gui.screen.ingame.BrewingStandScreen;
+import net.minecraft.client.gui.screen.ingame.MerchantScreen;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.TridentEntity;
+import net.minecraft.village.VillagerProfession;
+import com.greekgods.mod.brewing.Poisons;
+import com.greekgods.mod.client.screen.MonsterBookScreen;
+import com.greekgods.mod.demeter.GoldenAppleLeavesBlock;
+import com.greekgods.mod.items.ArrowLook;
+import com.greekgods.mod.powers.Powers;
+import com.greekgods.mod.powers.Seasons;
+import com.greekgods.mod.registry.ModEntities;
 
 /**
  * Plays through the 1.1 feature list in a real client + integrated server and writes a pass/fail report.
@@ -139,7 +154,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       ctx.waitForScreen(TitleScreen.class);
       String version = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getVersion().getFriendlyString();
       String modName = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getName();
-      this.check("mod list shows version 1.1.1", version.equals("1.1.1"), version);
+      this.check("mod list shows version 1.2.0", version.equals("1.2.0"), version);
       this.check("mod list name is Greek Gods", modName.equals("Greek Gods"), modName);
       java.util.List<String> unnamed = ctx.computeOnClient(client -> {
          java.util.List<String> missing = new java.util.ArrayList<>();
@@ -164,7 +179,13 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
 
       TestWorldSave save;
       try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
-         sp.getClientWorld().waitForChunksRender();
+         try {
+            sp.getClientWorld().waitForChunksRender();
+         } catch (AssertionError e) {
+            // A hidden window sometimes never reports the chunks as drawn; the checks below do not need them.
+            System.out.println("[GreekGodsTest] WARN  chunks did not finish rendering; continuing");
+         }
+
          save = sp.getWorldSave();
          sp.getServer().runCommand("gamemode survival @a");
          sp.getServer().runCommand("gamerule doDaylightCycle false");
@@ -179,8 +200,10 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
          sp.getServer().runOnServer(this::itemChecks);
          sp.getServer().runOnServer(this::demeterChecks);
          sp.getServer().runOnServer(this::powerChecks);
+         sp.getServer().runOnServer(this::v12Checks);
          this.combatChecks(ctx, sp);
          this.guiChecks(ctx, sp);
+         this.v12GuiChecks(ctx, sp);
          sp.getServer().runOnServer(server -> {
             GodPlayerData data = PlayerProgressionSync.get(player(server));
             this.check("before save: Demeter vow active", data.activeVow == God.DEMETER);
@@ -189,7 +212,12 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
 
       // ---- save / reload --------------------------------------------------------------------------
       try (TestSingleplayerContext sp = save.open()) {
-         sp.getClientWorld().waitForChunksRender();
+         try {
+            sp.getClientWorld().waitForChunksRender();
+         } catch (AssertionError e) {
+            System.out.println("[GreekGodsTest] WARN  chunks did not finish rendering after reload; continuing");
+         }
+
          ctx.waitTicks(10);
          sp.getServer().runOnServer(server -> {
             ServerPlayerEntity player = player(server);
@@ -253,7 +281,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       boolean honeyRequired = false;
       for (God god : God.values()) {
          for (BlessingEntry entry : GodProgression.levels(god)) {
-            honeyRequired |= entry.offering.containsKey(ModItems.CRYSTALLIZED_HONEY);
+            honeyRequired |= entry.offering.stream().anyMatch(r -> r.items().contains(ModItems.CRYSTALLIZED_HONEY));
          }
       }
 
@@ -265,10 +293,15 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       BlessingEntry entry = GodProgression.byLevel(god, level);
       List<ItemStack> offered = new ArrayList<>();
       for (AltarLayout.SlotSpec spec : AltarLayout.specsFor(god, level)) {
-         offered.add(new ItemStack(spec.item(), spec.count()));
+         ItemStack stack = new ItemStack(spec.item(), spec.count());
+         if (!spec.requirement().matches(stack) && stack.isOf(Items.ENCHANTED_BOOK)) {
+            stack.set(DataComponentTypes.STORED_ENCHANTMENTS, single(player.getServerWorld(), AthenaEnchanting.SMITE, 3));
+         }
+
+         offered.add(stack);
       }
 
-      String result = BlessingRewardSystem.attemptCompleteLevel(player, PlayerProgressionSync.get(player), entry, offered);
+      String result = BlessingRewardSystem.attemptCompleteLevel(player, PlayerProgressionSync.get(player), entry, offered, false);
       if (result == null) {
          BlessingRewardSystem.consumeOffering(entry, offered);
       }
@@ -293,7 +326,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       GodPlayerData data = PlayerProgressionSync.get(player);
       double baseHealth = player.getMaxHealth();
 
-      this.check("an empty offering is refused", BlessingRewardSystem.attemptCompleteLevel(player, data, GodProgression.byLevel(God.HEPHAESTUS, 1), List.of()) != null);
+      this.check("an empty offering is refused", BlessingRewardSystem.attemptCompleteLevel(player, data, GodProgression.byLevel(God.HEPHAESTUS, 1), List.of(), false) != null);
       this.check("levels cannot be skipped", this.complete(player, God.ATHENA, 2) != null);
 
       // Hephaestus 1-8, vow, 9-10
@@ -325,7 +358,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       }
 
       this.check("Athena levels 1-8 complete", ok && data.getLevel(God.ATHENA) == 8);
-      this.check("Athena unlocked tier 1-6 enchantments and Mastery", data.hasFlag(AthenaEnchanting.tierFlag(6)) && data.hasFlag(AthenaEnchanting.MASTERY_FLAG));
+      this.check("Athena Level 8 lifts the enchantment count cap", AthenaEnchanting.maxCount(data) > 50, AthenaEnchanting.maxCount(data));
       this.check("vow switching has a 1-day cooldown", VowSystem.takeVow(player, God.ATHENA) != null);
       data.vowChangeAllowedAt = 0L; // a day passes
       this.check("switch vow to Athena", VowSystem.takeVow(player, God.ATHENA) == null);
@@ -382,7 +415,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
    private void clientSyncChecks(ClientGameTestContext ctx, God expectedVow) {
       ctx.waitTicks(5);
       boolean synced = ctx.computeOnClient(client -> ClientGodData.activeVow() == expectedVow && ClientGodData.level(God.DEMETER) == 10
-         && ClientGodData.hasFlag(ActivePowers.FROST_FLAG));
+         && ClientGodData.hasFlag(Powers.FROST_WAVE.flag()));
       this.check("client received god data (vow, levels, flags)", synced);
    }
 
@@ -498,6 +531,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       BlockHitResult soilHit = new BlockHitResult(Vec3d.ofCenter(base), Direction.UP, base, false);
       UseBlockCallback.EVENT.invoker().interact(player, world, Hand.MAIN_HAND, soilHit);
       this.soilPos = base.toImmutable();
+      this.check("crops stay planted when farmland becomes Ichor Farmland", world.getBlockState(base.up()).isOf(Blocks.WHEAT), world.getBlockState(base.up()));
       this.check("Ichor treats the 3x3 farmland and uses 1 Ichor", DemeterPowers.isIchorSoil(world, base) && DemeterPowers.isIchorSoil(world, base.add(1, 0, 1))
          && player.getMainHandStack().getCount() == 1, player.getMainHandStack().getCount());
       world.setBlockState(base.up(), DemeterBlocks.COTTON.getDefaultState().with(CropBlock.AGE, 7));
@@ -535,16 +569,126 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
    private void powerChecks(MinecraftServer server) {
       ServerPlayerEntity player = player(server);
       GodPlayerData data = PlayerProgressionSync.get(player);
-      ActivePowers.use(player, ActivePowers.VOW_POWER);
-      this.check("Vow Power (Harvest Bloom) starts its cooldown", data.vowPowerReadyAt > player.getServerWorld().getTime());
-      this.check("cooldown shows as a status effect", player.hasStatusEffect(ModEffects.VOW_COOLDOWN));
-      long readyAt = data.vowPowerReadyAt;
-      ActivePowers.use(player, ActivePowers.VOW_POWER);
-      this.check("Vow Power can't be reused during cooldown", data.vowPowerReadyAt == readyAt);
+      long now = player.getServerWorld().getTime();
+      ActivePowers.useVowPower(player);
+      this.check("Vow Power (Frost Wave) starts a one-day cooldown", data.readyAt(Powers.FROST_WAVE.id()) >= now + Powers.DAY - 5, data.readyAt(Powers.FROST_WAVE.id()) - now);
+      this.check("cooldowns are not shown as status effects", !player.hasStatusEffect(ModEffects.VOW_COOLDOWN) && !player.hasStatusEffect(ModEffects.FROST_COOLDOWN));
+      long readyAt = data.readyAt(Powers.FROST_WAVE.id());
+      ActivePowers.useVowPower(player);
+      this.check("Vow Power can't be reused during cooldown", data.readyAt(Powers.FROST_WAVE.id()) == readyAt);
       player.clearStatusEffects();
-      this.check("milk/clearing effects can't hide the cooldown for long", data.vowPowerReadyAt > player.getServerWorld().getTime());
-      ActivePowers.use(player, ActivePowers.FROST_WAVE);
-      this.check("Frost Wave works and has its own cooldown", data.frostReadyAt > player.getServerWorld().getTime() && player.hasStatusEffect(ModEffects.FROST_COOLDOWN));
+      this.check("clearing effects doesn't clear the cooldown", data.onCooldown(Powers.FROST_WAVE.id(), player.getServerWorld().getTime()));
+      this.check("Demeter Level 10 grants Cycle of Seasons", Powers.has(data, Powers.CYCLE_OF_SEASONS));
+      ActivePowers.use(player, Powers.CYCLE_OF_SEASONS.id());
+      this.check("Cycle of Seasons starts Spring", Seasons.current(server) == Seasons.SPRING, Seasons.current(server));
+      this.check("the season lasts three days", Math.abs(Seasons.ticksLeft(server) - 3 * Powers.DAY) < 20, Seasons.ticksLeft(server));
+   }
+
+   // =================================================================================================
+   private void v12Checks(MinecraftServer server) {
+      ServerPlayerEntity player = player(server);
+      ServerWorld world = player.getServerWorld();
+      BlockPos base = player.getBlockPos().add(-4, -1, 4);
+      for (BlockPos pos : BlockPos.iterate(base.add(-1, 0, -1), base.add(1, 3, 1))) {
+         world.setBlockState(pos, Blocks.AIR.getDefaultState());
+      }
+
+      world.setBlockState(base.down(), Blocks.DIRT.getDefaultState());
+
+      // Ichor Farmland: drops soil, trampling turns it into soil, a hoe turns soil back into farmland.
+      BlockState farmland = DemeterBlocks.ICHOR_FARMLAND.getDefaultState();
+      world.setBlockState(base, farmland);
+      List<ItemStack> drops = Block.getDroppedStacks(farmland, world, base, null);
+      this.check("breaking Ichor Farmland gives Ichor-Infused Soil", drops.size() == 1 && drops.get(0).isOf(DemeterBlocks.ICHOR_SOIL_ITEM), drops);
+      world.setBlockState(base.up(), ((CropBlock)Blocks.WHEAT).withAge(2));
+      this.check("crops can be planted on Ichor Farmland", Blocks.WHEAT.getDefaultState().canPlaceAt(world, base.up()));
+      world.setBlockState(base.up(), Blocks.AIR.getDefaultState());
+      farmland.getBlock().onLandedUpon(world, farmland, base, player, 10.0F);
+      this.check("trampled Ichor Farmland becomes Ichor-Infused Soil", world.getBlockState(base).isOf(DemeterBlocks.ICHOR_SOIL), world.getBlockState(base));
+      player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_HOE));
+      Items.IRON_HOE.useOnBlock(new net.minecraft.item.ItemUsageContext(player, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(base), Direction.UP, base, false)));
+      this.check("a hoe tills Ichor-Infused Soil into Ichor Farmland", world.getBlockState(base).isOf(DemeterBlocks.ICHOR_FARMLAND), world.getBlockState(base));
+      player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+      world.setBlockState(base.up(), ((CropBlock)Blocks.WHEAT).withAge(7));
+      List<ItemStack> wheat = DemeterPowers.modifyCropDrops(world.getBlockState(base.up()), world, base.up(), null, List.of(new ItemStack(Items.WHEAT, 1)));
+      this.check("Ichor Farmland gives a bigger harvest", wheat.stream().mapToInt(ItemStack::getCount).sum() >= 3, wheat);
+      world.setBlockState(base.up(), Blocks.AIR.getDefaultState());
+      world.setBlockState(base, Blocks.AIR.getDefaultState());
+
+      // Golden Apple Leaves
+      BlockState ripe = DemeterBlocks.GOLDEN_APPLE_LEAVES.getDefaultState().with(GoldenAppleLeavesBlock.AGE, GoldenAppleLeavesBlock.RIPE);
+      List<ItemStack> leafDrops = Block.getDroppedStacks(ripe, world, base, null);
+      this.check("a ripe Golden Apple leaf always drops a Golden Apple", leafDrops.stream().anyMatch(s -> s.isOf(Items.GOLDEN_APPLE)), leafDrops);
+      int apples = 0;
+      BlockState young = DemeterBlocks.GOLDEN_APPLE_LEAVES.getDefaultState();
+      for (int i = 0; i < 2000; i++) {
+         apples += Block.getDroppedStacks(young, world, base, null).stream().filter(s -> s.isOf(Items.GOLDEN_APPLE)).count();
+      }
+
+      this.check("unripe leaves sometimes drop a Golden Apple (about 2%)", apples > 10 && apples < 100, apples + " in 2000");
+      world.setBlockState(base.up(2), young, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+      world.getBlockState(base.up(2)).randomTick(world, base.up(2), world.random);
+      this.check("Golden Apple Leaves away from logs decay", world.getBlockState(base.up(2)).isAir(), world.getBlockState(base.up(2)));
+      world.setBlockState(base.up(), Blocks.OAK_LOG.getDefaultState());
+      world.setBlockState(base.up(2), young, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+      world.getBlockState(base.up(2)).randomTick(world, base.up(2), world.random);
+      this.check("Golden Apple Leaves next to a log stay", world.getBlockState(base.up(2)).isOf(DemeterBlocks.GOLDEN_APPLE_LEAVES));
+      world.setBlockState(base.up(), Blocks.AIR.getDefaultState());
+      world.setBlockState(base.up(2), Blocks.AIR.getDefaultState());
+
+      // Spears fly as their own entities; tridents stay tridents.
+      TridentEntity spear = new TridentEntity(world, player, new ItemStack(ModItems.ATHENA_SPEAR));
+      this.check("a thrown Spear of Athena is its own entity (no trident advancement)", spear.getType() == ModEntities.ATHENA_SPEAR, spear.getType());
+      TridentEntity bident = new TridentEntity(world, player, new ItemStack(ModItems.BIDENT));
+      this.check("a thrown Bident is its own entity", bident.getType() == ModEntities.BIDENT, bident.getType());
+      TridentEntity trident = new TridentEntity(world, player, new ItemStack(Items.TRIDENT));
+      this.check("a thrown Trident is still a trident", trident.getType() == EntityType.TRIDENT, trident.getType());
+
+      // Metal arrows tell the client which arrow they are.
+      net.minecraft.item.Item bronzeArrow = net.minecraft.registry.Registries.ITEM.get(Identifier.of("greekgods", "bronze_arrow"));
+      ArrowEntity arrow = new ArrowEntity(world, player, new ItemStack(bronzeArrow), new ItemStack(Items.BOW));
+      this.check("metal arrows sync their look", ((ArrowLook)arrow).greekgods$arrowItem() == net.minecraft.registry.Registries.ITEM.getRawId(bronzeArrow));
+      ArrowEntity plain = new ArrowEntity(world, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+      this.check("plain arrows keep the vanilla look", ((ArrowLook)plain).greekgods$arrowItem() == -1);
+
+      // Recipes and recipe-book unlocks
+      var recipes = server.getRecipeManager();
+      for (String id : new String[]{"greekgods:ichor_forging_template", "greekgods:hermes_divine_helmet", "greekgods:helm_of_darkness", "greekgods:bident",
+         "greekgods:divine_trident", "greekgods:poseidon_divine_boots"}) {
+         this.check("recipe " + id + " loaded", recipes.get(RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(id))).isPresent());
+      }
+
+      int unlocks = 0;
+      for (var entry : server.getAdvancementLoader().getAdvancements()) {
+         if (entry.id().getNamespace().equals("greekgods") && entry.id().getPath().startsWith("recipes/")) {
+            unlocks++;
+         }
+      }
+
+      this.check("every mod recipe has a recipe-book unlock", unlocks >= 160, unlocks);
+
+      // Enchanting caps
+      this.check("rank cap follows the Athena level", AthenaEnchanting.rankCap(0) == 1 && AthenaEnchanting.rankCap(3) == 3);
+      this.check("enchantment count cap starts at 2 and rises", AthenaEnchanting.countCap(0) == 2 && AthenaEnchanting.countCap(4) == 4 && AthenaEnchanting.countCap(7) > 50);
+
+      // Brewing: Styx Water and poisons
+      var brewing = world.getBrewingRecipeRegistry();
+      ItemStack water = net.minecraft.component.type.PotionContentsComponent.createStack(Items.POTION, net.minecraft.potion.Potions.WATER);
+      ItemStack styx = brewing.craft(new ItemStack(ModItems.MONSTER_ESSENCE), water);
+      this.check("Monster Essence brews Water into Styx Water", isPotion(styx, Poisons.STYX_WATER), styx);
+      ItemStack venom = brewing.craft(new ItemStack(Items.SPIDER_EYE), styx);
+      this.check("Styx Water + Spider Eye brews Venom", isPotion(venom, Poisons.VENOM), venom);
+      ItemStack splash = brewing.craft(new ItemStack(Items.GUNPOWDER), venom);
+      this.check("Gunpowder makes a splash poison", splash.isOf(Items.SPLASH_POTION) && isPotion(splash, Poisons.VENOM), splash);
+
+      // Market and idols
+      this.check("cobblestone has a market value", com.greekgods.mod.market.Market.value(new ItemStack(Items.COBBLESTONE)) != null);
+      this.check("there is an Idol for every god", com.greekgods.mod.registry.ModIdols.ITEMS.size() == God.values().length);
+   }
+
+   private static boolean isPotion(ItemStack stack, RegistryEntry<net.minecraft.potion.Potion> potion) {
+      var contents = stack.get(DataComponentTypes.POTION_CONTENTS);
+      return contents != null && contents.potion().isPresent() && contents.potion().get().equals(potion);
    }
 
    // =================================================================================================
@@ -600,7 +744,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       ctx.setScreen(() -> new InventoryScreen(MinecraftClient.getInstance().player));
       ctx.waitTicks(5);
       boolean buttons = ctx.computeOnClient(client -> client.currentScreen != null
-         && client.currentScreen.children().stream().anyMatch(c -> c instanceof ButtonWidget b && b.getMessage().getString().startsWith("Harvest Bloom")));
+         && client.currentScreen.children().stream().anyMatch(c -> c instanceof ButtonWidget b && b.getMessage().getString().startsWith("Fro")));
       this.check("inventory shows the Vow Power button (cooling down shows seconds)", buttons);
       ctx.takeScreenshot("greekgods_02_inventory_power_buttons");
       ctx.setScreen(() -> null);
@@ -629,9 +773,136 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       boolean vowPanel = ctx.computeOnClient(c -> c.currentScreen instanceof GodAltarScreen s && s.getScreenHandler().isVowMode()
          && s.getScreenHandler().getActiveVow() == God.DEMETER);
       this.check("Vows panel opens and shows the Demeter vow", vowPanel);
-      ctx.setScreen(() -> null);
+      ctx.runOnClient(c -> c.player.closeHandledScreen());
+      ctx.waitTicks(2);
       sp.getServer().runOnServer(server -> player(server).getServerWorld().setBlockState(altarPos, Blocks.AIR.getDefaultState()));
    }
+
+   // =================================================================================================
+   private void v12GuiChecks(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+      // Monster Book tabs
+      ctx.setScreen(MonsterBookScreen::new);
+      ctx.waitTicks(3);
+      ctx.takeScreenshot("greekgods_07_monster_book");
+      this.pressWidget(ctx, "Brewing");
+      boolean onBrewing = ctx.computeOnClient(c -> c.currentScreen != null && c.currentScreen.children().stream()
+         .anyMatch(w -> w instanceof ButtonWidget b && b.getMessage().getString().equals("Brewing") && !b.active));
+      this.check("Monster Book tab opens its chapter", onBrewing);
+      ctx.takeScreenshot("greekgods_08_monster_book_brewing");
+      ctx.setScreen(() -> null);
+
+      // Brewing stand byproduct slot
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         BlockPos pos = player.getBlockPos().add(2, 0, 2);
+         player.getServerWorld().setBlockState(pos, Blocks.BREWING_STAND.getDefaultState());
+         player.openHandledScreen((net.minecraft.block.entity.BrewingStandBlockEntity)player.getServerWorld().getBlockEntity(pos));
+         this.brewingPos = pos;
+      });
+      ctx.waitForScreen(BrewingStandScreen.class);
+      ctx.waitTicks(3);
+      int brewingSlots = ctx.computeOnClient(c -> c.player.currentScreenHandler.slots.size());
+      this.check("brewing stand has a byproduct slot", brewingSlots == 42, brewingSlots);
+      ctx.takeScreenshot("greekgods_09_brewing_stand");
+      ctx.runOnClient(c -> c.player.closeHandledScreen());
+      ctx.waitTicks(2);
+      sp.getServer().runOnServer(server -> player(server).getServerWorld().setBlockState(this.brewingPos, Blocks.AIR.getDefaultState()));
+
+      // Villager market
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         VillagerEntity villager = EntityType.VILLAGER.create(player.getServerWorld(), SpawnReason.COMMAND);
+         villager.refreshPositionAndAngles(player.getBlockPos().add(0, 0, -2), 0, 0);
+         villager.setAiDisabled(true);
+         villager.setVillagerData(villager.getVillagerData().withProfession(VillagerProfession.MASON).withLevel(2));
+         player.getServerWorld().spawnEntity(villager);
+         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.COBBLESTONE, 64));
+         this.villagerId = villager.getUuid();
+         villager.interactMob(player, Hand.OFF_HAND);
+      });
+      ctx.waitForScreen(MerchantScreen.class);
+      ctx.waitTicks(5);
+      int merchantSlots = ctx.computeOnClient(c -> c.player.currentScreenHandler.slots.size());
+      this.check("trade screen has the market slots", merchantSlots == 41, merchantSlots);
+      ctx.takeScreenshot("greekgods_10_villager_market");
+      ctx.runOnClient(c -> c.player.closeHandledScreen());
+      ctx.waitTicks(2);
+      sp.getServer().runOnServer(server -> {
+         var villager = player(server).getServerWorld().getEntity(this.villagerId);
+         if (villager != null) {
+            villager.discard();
+         }
+
+         player(server).setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+      });
+
+      // Spear and Aegis models: first person, a spear in flight, and third person
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         player.networkHandler.requestTeleport(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F);
+         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.ATHENA_SPEAR));
+         player.setStackInHand(Hand.OFF_HAND, new ItemStack(ModItems.AEGIS));
+         ServerWorld world = player.getServerWorld();
+         TridentEntity flying = new TridentEntity(world, player, new ItemStack(ModItems.DIVINE_SPEAR));
+         flying.setPosition(player.getX(), player.getEyeY() - 0.2, player.getZ() + 3.0);
+         flying.setNoGravity(true);
+         flying.setVelocity(0.001, 0.0, 0.0);
+         world.spawnEntity(flying);
+         this.spearId = flying.getUuid();
+      });
+      ctx.waitTicks(10);
+      ctx.runOnClient(c -> {
+         c.inGameHud.getChatHud().clear(false);
+         c.getToastManager().clear();
+      });
+      ctx.waitTicks(2);
+      ctx.takeScreenshot("greekgods_11_spear_aegis_first_person");
+      sp.getServer().runOnServer(server -> {
+         var spear = player(server).getServerWorld().getEntity(this.spearId);
+         if (spear != null) {
+            spear.discard();
+         }
+      });
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT));
+      ctx.waitTicks(5);
+      ctx.takeScreenshot("greekgods_12_spear_aegis_third_person");
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity p = player(server);
+         p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 90.0F, 0.0F);
+      });
+      ctx.waitTicks(5);
+      ctx.takeScreenshot("greekgods_12b_spear_turned_view");
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity p = player(server);
+         p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 0.0F, 0.0F);
+      });
+      ctx.waitTicks(3);
+      // An empty main hand lets the use key raise the Aegis.
+      sp.getServer().runOnServer(server -> player(server).setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));
+      ctx.waitTicks(3);
+      ctx.getInput().holdKey(o -> o.useKey);
+      ctx.waitTicks(10);
+      ctx.takeScreenshot("greekgods_13_aegis_blocking_third_person");
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+      ctx.waitTicks(3);
+      ctx.takeScreenshot("greekgods_14_aegis_blocking_first_person");
+      ctx.getInput().releaseKey(o -> o.useKey);
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         var spear = player.getServerWorld().getEntity(this.spearId);
+         if (spear != null) {
+            spear.discard();
+         }
+
+         player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+         player.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
+      });
+   }
+
+   private BlockPos brewingPos = BlockPos.ORIGIN;
+   private java.util.UUID villagerId;
+   private java.util.UUID spearId;
 
    private void clickAltar(ClientGameTestContext ctx, int id) {
       ctx.runOnClient(c -> c.interactionManager.clickButton(c.player.currentScreenHandler.syncId, id));

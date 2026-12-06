@@ -1,6 +1,7 @@
 {
-  "_comment": "See IchorForging.java for why this exists: vanilla's Smithing Table always has a Template slot. Deliberately trivial to craft/re-craft so it never gates progression.",
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": ["minecraft:iron_nugget"],
-  "result": { "id": "greekgods:ichor_forging_template" }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["NIN", "NLN", "NNN"],
+  "key": {"N": "minecraft:iron_nugget", "I": "greekgods:ichor", "L": "greekgods:limestone"},
+  "result": {"id": "greekgods:ichor_forging_template", "count": 2}
 }

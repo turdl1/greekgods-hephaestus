@@ -1,0 +1,54 @@
+{
+   "criteria" : {
+      "has_greekgods_aegis" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:aegis"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_divine_shard_athena" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:divine_shard_athena"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_ichor_forging_template" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:ichor_forging_template"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:divine_aegis"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_aegis",
+         "has_greekgods_divine_shard_athena",
+         "has_greekgods_ichor_forging_template"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:divine_aegis"
+      ]
+   }
+}

@@ -43,11 +43,11 @@ public final class AthenaPowers {
       }
 
       long now = world.getTime();
-      if (now < data.lastStandReadyAt) {
+      if (data.onCooldown("last_stand", now)) {
          return;
       }
 
-      data.lastStandReadyAt = now + LAST_STAND_COOLDOWN;
+      data.startCooldown("last_stand", now, LAST_STAND_COOLDOWN);
       PlayerProgressionSync.markDirty(player);
       player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 160, 1));
       player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 160, 1));

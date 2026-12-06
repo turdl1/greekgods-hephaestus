@@ -1,0 +1,199 @@
+item/bronze_sword | tint | item/iron_sword | B07A3C | gray
+item/bronze_pickaxe | tint | item/iron_pickaxe | B07A3C | gray
+item/bronze_axe | tint | item/iron_axe | B07A3C | gray
+item/bronze_shovel | tint | item/iron_shovel | B07A3C | gray
+item/bronze_hoe | tint | item/iron_hoe | B07A3C | gray
+item/copper_sword | tint | item/iron_sword | C46A40 | gray
+item/copper_pickaxe | tint | item/iron_pickaxe | C46A40 | gray
+item/copper_axe | tint | item/iron_axe | C46A40 | gray
+item/copper_shovel | tint | item/iron_shovel | C46A40 | gray
+item/copper_hoe | tint | item/iron_hoe | C46A40 | gray
+item/electrum_sword | tint | item/iron_sword | D4BC62 | gray
+item/electrum_pickaxe | tint | item/iron_pickaxe | D4BC62 | gray
+item/electrum_axe | tint | item/iron_axe | D4BC62 | gray
+item/electrum_shovel | tint | item/iron_shovel | D4BC62 | gray
+item/electrum_hoe | tint | item/iron_hoe | D4BC62 | gray
+item/silver_sword | tint | item/iron_sword | C9CED8 | gray
+item/silver_pickaxe | tint | item/iron_pickaxe | C9CED8 | gray
+item/silver_axe | tint | item/iron_axe | C9CED8 | gray
+item/silver_shovel | tint | item/iron_shovel | C9CED8 | gray
+item/silver_hoe | tint | item/iron_hoe | C9CED8 | gray
+item/steel_sword | tint | item/iron_sword | 8E99A3 | gray
+item/steel_pickaxe | tint | item/iron_pickaxe | 8E99A3 | gray
+item/steel_axe | tint | item/iron_axe | 8E99A3 | gray
+item/steel_shovel | tint | item/iron_shovel | 8E99A3 | gray
+item/steel_hoe | tint | item/iron_hoe | 8E99A3 | gray
+item/hephaestus_divine_sword | tint | item/golden_sword | D8641C | rect0,0,15,15&not0,9,6,15
+item/hephaestus_divine_pickaxe | tint | item/golden_pickaxe | D8641C | rect0,0,15,15&not0,9,6,15
+item/hephaestus_divine_axe | tint | item/golden_axe | D8641C | rect0,0,15,15&not0,9,6,15
+item/hephaestus_divine_shovel | tint | item/golden_shovel | D8641C | rect0,0,15,15&not0,9,6,15
+item/hephaestus_divine_hoe | tint | item/golden_hoe | D8641C | rect0,0,15,15&not0,9,6,15
+item/bronze_helmet | tint | item/iron_helmet | B07A3C | all
+item/bronze_chestplate | tint | item/iron_chestplate | B07A3C | all
+item/bronze_leggings | tint | item/iron_leggings | B07A3C | all
+item/bronze_boots | tint | item/iron_boots | B07A3C | all
+entity/equipment/humanoid/bronze | tint | entity/equipment/humanoid/iron | B07A3C | all
+entity/equipment/humanoid_leggings/bronze | tint | entity/equipment/humanoid_leggings/iron | B07A3C | all
+item/copper_helmet | tint | item/iron_helmet | C46A40 | all
+item/copper_chestplate | tint | item/iron_chestplate | C46A40 | all
+item/copper_leggings | tint | item/iron_leggings | C46A40 | all
+item/copper_boots | tint | item/iron_boots | C46A40 | all
+entity/equipment/humanoid/copper | tint | entity/equipment/humanoid/iron | C46A40 | all
+entity/equipment/humanoid_leggings/copper | tint | entity/equipment/humanoid_leggings/iron | C46A40 | all
+item/electrum_helmet | tint | item/iron_helmet | D4BC62 | all
+item/electrum_chestplate | tint | item/iron_chestplate | D4BC62 | all
+item/electrum_leggings | tint | item/iron_leggings | D4BC62 | all
+item/electrum_boots | tint | item/iron_boots | D4BC62 | all
+entity/equipment/humanoid/electrum | tint | entity/equipment/humanoid/iron | D4BC62 | all
+entity/equipment/humanoid_leggings/electrum | tint | entity/equipment/humanoid_leggings/iron | D4BC62 | all
+item/silver_helmet | tint | item/iron_helmet | C9CED8 | all
+item/silver_chestplate | tint | item/iron_chestplate | C9CED8 | all
+item/silver_leggings | tint | item/iron_leggings | C9CED8 | all
+item/silver_boots | tint | item/iron_boots | C9CED8 | all
+entity/equipment/humanoid/silver | tint | entity/equipment/humanoid/iron | C9CED8 | all
+entity/equipment/humanoid_leggings/silver | tint | entity/equipment/humanoid_leggings/iron | C9CED8 | all
+item/steel_helmet | tint | item/iron_helmet | 8E99A3 | all
+item/steel_chestplate | tint | item/iron_chestplate | 8E99A3 | all
+item/steel_leggings | tint | item/iron_leggings | 8E99A3 | all
+item/steel_boots | tint | item/iron_boots | 8E99A3 | all
+entity/equipment/humanoid/steel | tint | entity/equipment/humanoid/iron | 8E99A3 | all
+entity/equipment/humanoid_leggings/steel | tint | entity/equipment/humanoid_leggings/iron | 8E99A3 | all
+item/fine_silver_helmet | tint | item/iron_helmet | E6ECF6 | all
+item/fine_silver_chestplate | tint | item/iron_chestplate | E6ECF6 | all
+item/fine_silver_leggings | tint | item/iron_leggings | E6ECF6 | all
+item/fine_silver_boots | tint | item/iron_boots | E6ECF6 | all
+entity/equipment/humanoid/fine_silver | tint | entity/equipment/humanoid/iron | E6ECF6 | all
+entity/equipment/humanoid_leggings/fine_silver | tint | entity/equipment/humanoid_leggings/iron | E6ECF6 | all
+item/hephaestus_divine_helmet | tint | item/iron_helmet | D8641C | all
+item/hephaestus_divine_chestplate | tint | item/iron_chestplate | D8641C | all
+item/hephaestus_divine_leggings | tint | item/iron_leggings | D8641C | all
+item/hephaestus_divine_boots | tint | item/iron_boots | D8641C | all
+entity/equipment/humanoid/hephaestus_divine | tint | entity/equipment/humanoid/iron | D8641C | all
+entity/equipment/humanoid_leggings/hephaestus_divine | tint | entity/equipment/humanoid_leggings/iron | D8641C | all
+item/bronze_ingot | tint | item/iron_ingot | B07A3C | all
+item/electrum_ingot | tint | item/iron_ingot | D4BC62 | all
+item/silver_ingot | tint | item/iron_ingot | C9CED8 | all
+item/steel_ingot | tint | item/iron_ingot | 8E99A3 | all
+item/fine_silver_ingot | tint | item/iron_ingot | E6ECF6 | all
+item/zinc_ingot | tint | item/iron_ingot | 95A8A0 | all
+item/bronze_arrow | tint | item/arrow | B07A3C | rect10,2,15,6&gray0.25
+item/bronze_arrowhead | move | @item/bronze_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/bronze_arrow | tint | entity/projectiles/arrow | B07A3C | rect13,0,18,4&gray0.25
+item/copper_arrow | tint | item/arrow | C46A40 | rect10,2,15,6&gray0.25
+item/copper_arrowhead | move | @item/copper_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/copper_arrow | tint | entity/projectiles/arrow | C46A40 | rect13,0,18,4&gray0.25
+item/diamond_arrow | tint | item/arrow | 46D6CC | rect10,2,15,6&gray0.25
+item/diamond_arrowhead | move | @item/diamond_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/diamond_arrow | tint | entity/projectiles/arrow | 46D6CC | rect13,0,18,4&gray0.25
+item/electrum_arrow | tint | item/arrow | D4BC62 | rect10,2,15,6&gray0.25
+item/electrum_arrowhead | move | @item/electrum_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/electrum_arrow | tint | entity/projectiles/arrow | D4BC62 | rect13,0,18,4&gray0.25
+item/iron_arrow | tint | item/arrow | C4C4C4 | rect10,2,15,6&gray0.25
+item/iron_arrowhead | move | @item/iron_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/iron_arrow | tint | entity/projectiles/arrow | C4C4C4 | rect13,0,18,4&gray0.25
+item/netherite_arrow | tint | item/arrow | 4D4148 | rect10,2,15,6&gray0.25
+item/netherite_arrowhead | move | @item/netherite_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/netherite_arrow | tint | entity/projectiles/arrow | 4D4148 | rect13,0,18,4&gray0.25
+item/silver_arrow | tint | item/arrow | C9CED8 | rect10,2,15,6&gray0.25
+item/silver_arrowhead | move | @item/silver_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/silver_arrow | tint | entity/projectiles/arrow | C9CED8 | rect13,0,18,4&gray0.25
+item/steel_arrow | tint | item/arrow | 8E99A3 | rect10,2,15,6&gray0.25
+item/steel_arrowhead | move | @item/steel_arrow | rect10,2,15,6 | -5 | 4
+entity/projectiles/steel_arrow | tint | entity/projectiles/arrow | 8E99A3 | rect13,0,18,4&gray0.25
+block/silver_ore | tint | block/iron_ore | D8DEE8 | sat0.12
+block/deepslate_silver_ore | tint | block/deepslate_iron_ore | D8DEE8 | sat0.12
+block/zinc_ore | tint | block/iron_ore | 9AAEC4 | sat0.12
+block/deepslate_zinc_ore | tint | block/deepslate_iron_ore | 9AAEC4 | sat0.12
+block/ichor_ore | tint | block/gold_ore | F08A28 | sat0.2
+item/silver_ore | stack | @block/silver_ore
+item/deepslate_silver_ore | stack | @block/deepslate_silver_ore
+item/zinc_ore | stack | @block/zinc_ore
+item/deepslate_zinc_ore | stack | @block/deepslate_zinc_ore
+item/raw_silver | tint | item/raw_iron | D0D6E0 | all
+item/raw_zinc | tint | item/raw_iron | 9AAEC4 | all
+item/refined_diamond | tint | item/diamond | 9AF4EE | all | 0.6
+item/limestone | tint | item/clay_ball | E2D8BC | all
+item/monster_essence | tint | item/blaze_powder | 6A2A86 | all
+item/ichor | tint | item/honey_bottle | F0A020 | sat0.3
+item/nectar | tint | item/honey_bottle | F08AB8 | sat0.3
+item/aqua_fortis | tint | item/honey_bottle | D6E070 | sat0.3
+item/crystallized_honey | tint | item/amethyst_shard | F0A830 | all
+item/debug_totem | tint | item/totem_of_undying | B060F0 | all | 0.85
+item/ichor_forging_template | tint | item/netherite_upgrade_smithing_template | E09030 | all | 0.85
+block/alloy_forge_front | tint | block/blast_furnace_front | B07A3C | all | 0.55
+block/alloy_forge_side | tint | block/blast_furnace_side | B07A3C | all | 0.55
+block/alloy_forge_top | tint | block/blast_furnace_top | B07A3C | all | 0.55
+block/god_altar_side | tint | block/chiseled_quartz_block | F2E6C4 | all | 0.4
+block/god_altar_top | tint | block/chiseled_quartz_block_top | E8C860 | all | 0.55
+block/god_altar_bottom | tint | block/quartz_block_bottom | F2E6C4 | all | 0.4
+item/divine_shard_hephaestus | tint | item/amethyst_shard | E07020 | all
+item/divine_shard_hermes | tint | item/amethyst_shard | E8C840 | all
+item/divine_shard_zeus | tint | item/amethyst_shard | B8D0F0 | all
+item/divine_shard_dionysus | tint | item/amethyst_shard | 9A3AA0 | all
+item/divine_shard_poseidon | tint | item/amethyst_shard | 3A70D8 | all
+item/divine_shard_hades | tint | item/amethyst_shard | 6A5A7A | all
+block/hephaestus_idol | tint | block/gold_block | E07020 | all | 0.7
+block/athena_idol | tint | block/gold_block | 5AA0E0 | all | 0.7
+block/demeter_idol | tint | block/gold_block | 58B040 | all | 0.7
+block/hermes_idol | tint | block/gold_block | E8C840 | all | 0.7
+block/zeus_idol | tint | block/gold_block | B8D0F0 | all | 0.7
+block/dionysus_idol | tint | block/gold_block | 9A3AA0 | all | 0.7
+block/poseidon_idol | tint | block/gold_block | 3A70D8 | all | 0.7
+block/hades_idol | tint | block/gold_block | 6A5A7A | all | 0.7
+item/hermes_divine_helmet | tint | item/golden_helmet | E8C840 | all
+item/hermes_divine_chestplate | tint | item/golden_chestplate | E8C840 | all
+item/hermes_divine_leggings | tint | item/golden_leggings | E8C840 | all
+item/hermes_divine_boots | tint | item/golden_boots | E8C840 | all
+entity/equipment/humanoid/hermes_divine | tint | entity/equipment/humanoid/gold | E8C840 | all
+entity/equipment/humanoid_leggings/hermes_divine | tint | entity/equipment/humanoid_leggings/gold | E8C840 | all
+item/zeus_divine_helmet | tint | item/diamond_helmet | C8DCF8 | all
+item/zeus_divine_chestplate | tint | item/diamond_chestplate | C8DCF8 | all
+item/zeus_divine_leggings | tint | item/diamond_leggings | C8DCF8 | all
+item/zeus_divine_boots | tint | item/diamond_boots | C8DCF8 | all
+entity/equipment/humanoid/zeus_divine | tint | entity/equipment/humanoid/diamond | C8DCF8 | all
+entity/equipment/humanoid_leggings/zeus_divine | tint | entity/equipment/humanoid_leggings/diamond | C8DCF8 | all
+item/dionysus_divine_helmet | tint | item/chainmail_helmet | 8E3A9A | all
+item/dionysus_divine_chestplate | tint | item/chainmail_chestplate | 8E3A9A | all
+item/dionysus_divine_leggings | tint | item/chainmail_leggings | 8E3A9A | all
+item/dionysus_divine_boots | tint | item/chainmail_boots | 8E3A9A | all
+entity/equipment/humanoid/dionysus_divine | tint | entity/equipment/humanoid/chainmail | 8E3A9A | all
+entity/equipment/humanoid_leggings/dionysus_divine | tint | entity/equipment/humanoid_leggings/chainmail | 8E3A9A | all
+item/poseidon_divine_helmet | tint | item/diamond_helmet | 2E86A8 | all
+item/poseidon_divine_chestplate | tint | item/diamond_chestplate | 2E86A8 | all
+item/poseidon_divine_leggings | tint | item/diamond_leggings | 2E86A8 | all
+item/poseidon_divine_boots | tint | item/diamond_boots | 2E86A8 | all
+entity/equipment/humanoid/poseidon_divine | tint | entity/equipment/humanoid/diamond | 2E86A8 | all
+entity/equipment/humanoid_leggings/poseidon_divine | tint | entity/equipment/humanoid_leggings/diamond | 2E86A8 | all
+item/hades_divine_chestplate | tint | item/netherite_chestplate | 3A3046 | all
+item/hades_divine_leggings | tint | item/netherite_leggings | 3A3046 | all
+item/hades_divine_boots | tint | item/netherite_boots | 3A3046 | all
+entity/equipment/humanoid/hades_divine | tint | entity/equipment/humanoid/netherite | 3A3046 | all
+entity/equipment/humanoid_leggings/hades_divine | tint | entity/equipment/humanoid_leggings/netherite | 3A3046 | all
+item/helm_of_darkness | tint | item/netherite_helmet | 1E1828 | all
+item/bident | tint | item/trident | 4A3F5A | all | 0.8
+item/divine_trident | tint | item/trident | 2EA0C8 | all | 0.6
+entity/bident | tint | entity/trident | 4A3F5A | all | 0.8
+entity/divine_trident | tint | entity/trident | 2EA0C8 | all | 0.6
+block/ichor_soil | tint | block/dirt | 9A5A30 | all | 0.6
+block/ichor_farmland | tint | block/farmland | B05A28 | all | 0.6
+block/ichor_farmland_moist | tint | block/farmland_moist | 9A3E1E | all | 0.6
+mob_effect/charged | tint | mob_effect/glowing | 9AD8FF | all
+mob_effect/intoxicated | tint | mob_effect/nausea | 9A3AA0 | all
+mob_effect/shadow_form | tint | mob_effect/invisibility | 6A5A8A | all
+mob_effect/searing | tint | mob_effect/fire_resistance | F05020 | all
+item/athena_spear_shaft | tint | block/stripped_oak_log | 8A6A44 | all | 0.6
+item/athena_spear_head | tint | block/iron_block | 9AA4AE | all
+item/divine_spear_shaft | tint | block/stripped_birch_log | F0E6C8 | all | 0.6
+item/divine_spear_head | tint | block/gold_block | F0D070 | all | 0.5
+item/divine_trident_shaft | tint | block/stripped_warped_stem | 2E6E7E | all | 0.6
+item/divine_trident_head | tint | block/prismarine_bricks | 6ED8D0 | all | 0.6
+item/bident_shaft | tint | block/stripped_dark_oak_log | 2A2238 | all | 0.6
+item/bident_head | tint | block/iron_block | 6A5A7A | all
+item/aegis_face | tint | block/chiseled_copper | B08A4A | all | 0.6
+item/aegis_back | tint | block/stripped_spruce_log | 6A4A2A | all | 0.4
+item/aegis_rim | tint | block/iron_block | 9AA4AE | all
+item/aegis_boss | tint | block/gold_block | C89A50 | all | 0.5
+item/divine_aegis_face | tint | block/chiseled_copper | E8D898 | all | 0.75
+item/divine_aegis_back | tint | block/stripped_birch_log | D8C8A0 | all | 0.4
+item/divine_aegis_rim | tint | block/gold_block | F0D070 | all | 0.5
+item/divine_aegis_boss | tint | block/diamond_block | 9AF4EE | all | 0.4

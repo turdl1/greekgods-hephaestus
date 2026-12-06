@@ -128,8 +128,7 @@ public final class HephaestusPowers {
          RepairableArmorItem.onWearerStruckByAttack(var0, var1);
          if (var0 instanceof ServerPlayerEntity var12) {
             GodPlayerData var14 = PlayerProgressionSync.get(var12);
-            if (var14.hasFlag("power:forgeheart")
-               && var14.hasVow(com.greekgods.mod.god.God.HEPHAESTUS)
+            if (Powers.has(var14, Powers.FORGEHEART)
                && RepairableArmorItem.isWearingFullHephaestusDivineArmor(var12)
                && !var12.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
                var12.setStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 80, 0, false, false), null);

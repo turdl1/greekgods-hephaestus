@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.greekgods.mod.gametest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HiddenWindowMixin",
+    "QuietOptionsMixin",
+    "SilentSoundMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

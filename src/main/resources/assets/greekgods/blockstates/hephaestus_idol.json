@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"greekgods:block/hephaestus_idol"},"facing=east":{"model":"greekgods:block/hephaestus_idol","y":90},"facing=south":{"model":"greekgods:block/hephaestus_idol","y":180},"facing=west":{"model":"greekgods:block/hephaestus_idol","y":270}}}

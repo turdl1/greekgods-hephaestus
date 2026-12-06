@@ -35,6 +35,8 @@ sourceSets {
 }
 
 loom {
+    accessWidenerPath = file("src/main/resources/greekgods.accesswidener")
+
     mods {
         greekgods { sourceSet sourceSets.main }
         "greekgods-gametest" { sourceSet sourceSets.gametest }

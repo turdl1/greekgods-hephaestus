@@ -22,6 +22,17 @@ public class GodAltarBlock extends Block implements BlockEntityProvider {
    }
 
    @Override
+   protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+      if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof GodAltarBlockEntity altar) {
+         for (net.minecraft.util.collection.DefaultedList<net.minecraft.item.ItemStack> stacks : altar.allStacks()) {
+            net.minecraft.util.ItemScatterer.spawn(world, pos, stacks);
+         }
+      }
+
+      super.onStateReplaced(state, world, pos, newState, moved);
+   }
+
+   @Override
    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
       if (!world.isClient && world.getBlockEntity(pos) instanceof GodAltarBlockEntity var6) {
          player.openHandledScreen(var6);

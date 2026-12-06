@@ -23,8 +23,21 @@ import net.minecraft.world.World;
 public class AlloyForgeBlock extends BlockWithEntity {
    private static final MapCodec<AlloyForgeBlock> CODEC = createCodec(AlloyForgeBlock::new);
 
+   public static final net.minecraft.state.property.EnumProperty<net.minecraft.util.math.Direction> FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
+
    public AlloyForgeBlock(Settings var1) {
       super(var1);
+      this.setDefaultState(this.getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
+   }
+
+   @Override
+   protected void appendProperties(net.minecraft.state.StateManager.Builder<net.minecraft.block.Block, BlockState> builder) {
+      builder.add(FACING);
+   }
+
+   @Override
+   public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
+      return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
    }
 
    @Override

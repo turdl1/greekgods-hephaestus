@@ -67,6 +67,51 @@ public abstract class ItemStackMixin {
       }
    }
 
+   /** Poisons can't be drunk: using one coats the weapon in the other hand. */
+   @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+   private void greekgods$poisonOnWeapon(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
+      ItemStack self = (ItemStack)(Object)this;
+      if (com.greekgods.mod.brewing.Poisons.isDrinkablePoison(self)) {
+         if (world.isClient) {
+            cir.setReturnValue(ActionResult.SUCCESS);
+         } else {
+            cir.setReturnValue(com.greekgods.mod.brewing.Poisons.tryUse(user, hand, self) ? ActionResult.SUCCESS : ActionResult.FAIL);
+         }
+      }
+   }
+
+   /** Right-click a weapon with a poison (or a poison with a weapon) in the inventory to coat it. */
+   @Inject(method = "onStackClicked", at = @At("HEAD"), cancellable = true)
+   private void greekgods$coatFromCursor(net.minecraft.screen.slot.Slot slot, net.minecraft.util.ClickType clickType, PlayerEntity player, CallbackInfoReturnable<Boolean> cir) {
+      ItemStack poison = (ItemStack)(Object)this;
+      if (clickType == net.minecraft.util.ClickType.RIGHT && com.greekgods.mod.brewing.Poisons.isDrinkablePoison(poison)
+         && com.greekgods.mod.brewing.Poisons.isWeapon(slot.getStack())) {
+         if (!player.getWorld().isClient) {
+            com.greekgods.mod.brewing.Poisons.coat(player, poison, slot.getStack());
+            slot.markDirty();
+         }
+
+         cir.setReturnValue(true);
+      }
+   }
+
+   @Inject(method = "onClicked", at = @At("HEAD"), cancellable = true)
+   private void greekgods$coatFromSlot(
+      ItemStack cursor, net.minecraft.screen.slot.Slot slot, net.minecraft.util.ClickType clickType, PlayerEntity player,
+      net.minecraft.inventory.StackReference cursorReference, CallbackInfoReturnable<Boolean> cir
+   ) {
+      ItemStack poison = (ItemStack)(Object)this;
+      if (clickType == net.minecraft.util.ClickType.RIGHT && com.greekgods.mod.brewing.Poisons.isDrinkablePoison(poison)
+         && com.greekgods.mod.brewing.Poisons.isWeapon(cursor)) {
+         if (!player.getWorld().isClient) {
+            com.greekgods.mod.brewing.Poisons.coat(player, poison, cursor);
+            slot.markDirty();
+         }
+
+         cir.setReturnValue(true);
+      }
+   }
+
    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
    private void greekgods$brokenCannotBeUsed(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
       if (ItemBreakage.isBroken((ItemStack)(Object)this)) {

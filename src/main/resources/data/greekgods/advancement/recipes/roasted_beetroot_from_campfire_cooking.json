@@ -1,0 +1,32 @@
+{
+   "criteria" : {
+      "has_minecraft_beetroot" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:beetroot"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:roasted_beetroot_from_campfire_cooking"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_minecraft_beetroot"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:roasted_beetroot_from_campfire_cooking"
+      ]
+   }
+}

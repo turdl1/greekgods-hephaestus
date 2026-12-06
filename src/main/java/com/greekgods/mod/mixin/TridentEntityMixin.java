@@ -31,6 +31,37 @@ public abstract class TridentEntityMixin implements EnchantmentEffects.TridentHo
    @Shadow
    private boolean dealtDamage;
 
+   /** Thrown spears fly as their own entity type (see ModEntities). */
+   @org.spongepowered.asm.mixin.injection.ModifyArg(
+      method = "<init>(Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;)V",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/entity/projectile/PersistentProjectileEntity;<init>(Lnet/minecraft/entity/EntityType;Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)V"
+      ),
+      index = 0
+   )
+   private static net.minecraft.entity.EntityType<?> greekgods$spearType(
+      net.minecraft.entity.EntityType<?> type, LivingEntity owner, World world, ItemStack stack, ItemStack shotFrom
+   ) {
+      net.minecraft.entity.EntityType<?> spear = com.greekgods.mod.registry.ModEntities.spearFor(stack);
+      return spear != null ? spear : type;
+   }
+
+   @org.spongepowered.asm.mixin.injection.ModifyArg(
+      method = "<init>(Lnet/minecraft/world/World;DDDLnet/minecraft/item/ItemStack;)V",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/entity/projectile/PersistentProjectileEntity;<init>(Lnet/minecraft/entity/EntityType;DDDLnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)V"
+      ),
+      index = 0
+   )
+   private static net.minecraft.entity.EntityType<?> greekgods$dispensedSpearType(
+      net.minecraft.entity.EntityType<?> type, double x, double y, double z, World world, ItemStack stack, ItemStack weapon
+   ) {
+      net.minecraft.entity.EntityType<?> spear = com.greekgods.mod.registry.ModEntities.spearFor(stack);
+      return spear != null ? spear : type;
+   }
+
    @Inject(method = "<init>(Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;)V", at = @At("RETURN"))
    private void greekgods$consumeCharge(World world, LivingEntity owner, ItemStack stack, CallbackInfo ci) {
       ItemStack own = ((TridentEntity)(Object)this).getItemStack();

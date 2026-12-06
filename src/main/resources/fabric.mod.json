@@ -3,7 +3,7 @@
   "id": "greekgods",
   "version": "${version}",
   "name": "Greek Gods",
-  "description": "Greek Gods 1.1: serve Hephaestus (metallurgy and forging), Athena (enchanting and mastery) and Demeter (farming and food) through ten altar levels each, swear a vow and earn divine equipment.",
+  "description": "Greek Gods 1.2: serve Hephaestus, Athena, Demeter, Hermes, Zeus, Dionysus, Poseidon and Hades through ten altar levels each, swear a vow, earn divine equipment and powers.",
   "authors": ["you"],
   "contact": {},
   "license": "MIT",
@@ -14,6 +14,7 @@
     "client": ["com.greekgods.mod.client.GreekGodsModClient"]
   },
   "mixins": ["greekgods.mixins.json"],
+  "accessWidener": "greekgods.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "~1.21.4",

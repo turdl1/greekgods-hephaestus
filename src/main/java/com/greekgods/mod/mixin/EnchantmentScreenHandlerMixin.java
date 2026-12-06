@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The Enchanting Table only offers enchantments the player has unlocked through Athena, capped at rank III without Mastery. */
+/** The Enchanting Table follows Athena's rules: only the 1.1 enchantments, ranks and enchantment count capped by Athena level. */
 @Mixin(EnchantmentScreenHandler.class)
 public abstract class EnchantmentScreenHandlerMixin {
    @Unique
@@ -58,7 +58,13 @@ public abstract class EnchantmentScreenHandlerMixin {
          return;
       }
 
-      int max = AthenaEnchanting.maxRank(PlayerProgressionSync.get(this.greekgods$player));
+      GodPlayerData data = PlayerProgressionSync.get(this.greekgods$player);
+      int max = AthenaEnchanting.maxRank(data);
+      int count = AthenaEnchanting.maxCount(data);
+      while (cir.getReturnValue().size() > count) {
+         cir.getReturnValue().remove(cir.getReturnValue().size() - 1);
+      }
+
       List<EnchantmentLevelEntry> list = cir.getReturnValue();
       for (int i = 0; i < list.size(); i++) {
          EnchantmentLevelEntry entry = list.get(i);

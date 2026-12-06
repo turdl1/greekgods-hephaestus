@@ -22,9 +22,12 @@ public class GodPlayerData {
    public God activeVow = null;
    /** Game time after which the vow may be changed again. */
    public long vowChangeAllowedAt = 0L;
-   public long vowPowerReadyAt = 0L;
-   public long frostReadyAt = 0L;
-   public long lastStandReadyAt = 0L;
+   /** Power id -> game time at which it is ready again. */
+   public final Map<String, Long> cooldowns = new HashMap<>();
+   /** The altar tab the player last looked at. */
+   public God lastAltarGod = null;
+   /** Day number on which Divine Revelry was last used. */
+   public long revelryDay = -1L;
    public int nectarConsumed = 0;
 
    public int getLevel(God god) {
@@ -51,6 +54,18 @@ public class GodPlayerData {
       return this.activeVow == god;
    }
 
+   public long readyAt(String power) {
+      return this.cooldowns.getOrDefault(power, 0L);
+   }
+
+   public boolean onCooldown(String power, long now) {
+      return now < this.readyAt(power);
+   }
+
+   public void startCooldown(String power, long now, long ticks) {
+      this.cooldowns.put(power, now + ticks);
+   }
+
    public NbtCompound writeNbt() {
       NbtCompound nbt = new NbtCompound();
       NbtCompound levelsNbt = new NbtCompound();
@@ -72,9 +87,14 @@ public class GodPlayerData {
       }
 
       nbt.putLong("vowChangeAllowedAt", this.vowChangeAllowedAt);
-      nbt.putLong("vowPowerReadyAt", this.vowPowerReadyAt);
-      nbt.putLong("frostReadyAt", this.frostReadyAt);
-      nbt.putLong("lastStandReadyAt", this.lastStandReadyAt);
+      NbtCompound cooldownsNbt = new NbtCompound();
+      this.cooldowns.forEach(cooldownsNbt::putLong);
+      nbt.put("cooldowns", cooldownsNbt);
+      if (this.lastAltarGod != null) {
+         nbt.putString("lastAltarGod", this.lastAltarGod.id);
+      }
+
+      nbt.putLong("revelryDay", this.revelryDay);
       nbt.putInt("nectarConsumed", this.nectarConsumed);
       return nbt;
    }
@@ -98,9 +118,13 @@ public class GodPlayerData {
 
          data.activeVow = God.byId(nbt.getString("activeVow"));
          data.vowChangeAllowedAt = nbt.getLong("vowChangeAllowedAt");
-         data.vowPowerReadyAt = nbt.getLong("vowPowerReadyAt");
-         data.frostReadyAt = nbt.getLong("frostReadyAt");
-         data.lastStandReadyAt = nbt.getLong("lastStandReadyAt");
+         NbtCompound cooldownsNbt = nbt.getCompound("cooldowns");
+         for (String key : cooldownsNbt.getKeys()) {
+            data.cooldowns.put(key, cooldownsNbt.getLong(key));
+         }
+
+         data.lastAltarGod = God.byId(nbt.getString("lastAltarGod"));
+         data.revelryDay = nbt.contains("revelryDay") ? nbt.getLong("revelryDay") : -1L;
          data.nectarConsumed = nbt.getInt("nectarConsumed");
       } else {
          // 0.2.0 save: a single Hephaestus track.
@@ -120,7 +144,28 @@ public class GodPlayerData {
          data.nectarConsumed = nbt.getInt("nectar");
       }
 
+      data.migrateFlags();
+
       return data;
+   }
+
+   /** 1.1 Demeter flags: Frost Wave moved from level 6 to the vow, Harvest became a level-6 passive, Seasons replaced Eternal Harvest. */
+   private void migrateFlags() {
+      this.renameFlag("demeter:frost_wave", "demeter:harvest_blessing");
+      this.renameFlag("demeter:vow_power", "demeter:frost_vow");
+      this.renameFlag("demeter:eternal_harvest", "demeter:seasons");
+   }
+
+   private void renameFlag(String from, String to) {
+      if (this.permanentFlags.remove(from)) {
+         this.permanentFlags.add(to);
+      }
+
+      for (Set<String> flags : this.levelFlags.values()) {
+         if (flags.remove(from)) {
+            flags.add(to);
+         }
+      }
    }
 
    private static NbtList toList(Set<String> values) {

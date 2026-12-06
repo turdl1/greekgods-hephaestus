@@ -20,7 +20,6 @@ public final class HephaestusProgression {
             .repeatXp(15)
             .flags("alloy_forge:unlocked")
             .describeReward("Unlocks use of the Alloy Forge")
-            .describeReward("Grants XP")
             .describePower("The Alloy Forge combines metals in a 3x3 grid (any arrangement) with fuel to make Bronze, Steel and later alloys.")
             .build()
       );
@@ -34,7 +33,6 @@ public final class HephaestusProgression {
             .repeatXp(20)
             .flags("blast_furnace:unlocked")
             .describeReward("Unlocks use of the Blast Furnace")
-            .describeReward("Grants XP")
             .describePower("Iron and Silver ores only smelt in a Blast Furnace, which now needs this level to use.")
             .build()
       );
@@ -65,7 +63,6 @@ public final class HephaestusProgression {
             .repeatXp(30)
             .flags("metal_arrows:unlocked", "fletching_table:unlocked")
             .describeReward("Unlocks Metal Arrows + Fletching Table")
-            .describeReward("Grants XP")
             .describePower("The Fletching Table turns arrowheads, sticks and feathers into metal arrows; each metal adds its own effect.")
             .build()
       );
@@ -79,7 +76,6 @@ public final class HephaestusProgression {
             .repeatXp(35)
             .flags("refined_diamond:unlocked", "fine_silver:unlocked", "diamond_refinement:unlocked", "silver_refinement:unlocked")
             .describeReward("Unlocks Refined Diamond + Fine Silver")
-            .describeReward("Grants XP")
             .describePower("Refine Diamonds and Silver in the Alloy Forge using Aqua Fortis as the refining agent.")
             .build()
       );
@@ -154,7 +150,6 @@ public final class HephaestusProgression {
             ))
             .onRepeat((player, data) -> GodProgression.giveItems(player, ModItems.DIVINE_SHARD_HEPHAESTUS, 1))
             .describeReward("9 Divine Shards of Hephaestus (4 armor, 5 tools); repeats give 1 more")
-            .describeReward("Grants XP")
             .describePower(
                "Smithing Table: Ichor Forging Template + an iron armor piece or iron tool + Divine Shard makes Hephaestus Divine equipment. Full set: attackers catch fire. The divine pickaxe smelts what it mines."
             )

@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "greekgods-gametest",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "name": "Greek Gods Game Tests",
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": ["com.greekgods.mod.gametest.GreekGodsClientGameTest"]
   },
+  "mixins": ["greekgods-gametest.mixins.json"],
   "depends": { "greekgods": "*", "fabric-api": "*" }
 }

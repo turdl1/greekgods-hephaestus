@@ -1,7 +1,9 @@
 package com.greekgods.mod.powers;
 
+import com.greekgods.mod.demeter.DemeterBlocks;
 import com.greekgods.mod.demeter.GoldenAppleLeavesBlock;
 import com.greekgods.mod.demeter.GoldenAppleSaplingBlock;
+import com.greekgods.mod.demeter.IchorFarmlandBlock;
 import com.greekgods.mod.equipment.MaterialSystem;
 import com.greekgods.mod.items.RepairableArmorItem;
 import com.greekgods.mod.progression.DemeterProgression;
@@ -15,6 +17,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Block;
+import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
@@ -103,6 +106,24 @@ public final class DemeterPowers {
          && PlayerProgressionSync.get(player).hasFlag(DemeterProgression.GREEN_THUMB_FLAG)
          && world.random.nextFloat() < 0.25F) {
          result.add(new ItemStack(cropItem(state, result)));
+      }
+
+      int season = Seasons.current(world.getServer());
+      if (season == Seasons.SUMMER) {
+         result.add(new ItemStack(cropItem(state, result)));
+      } else if (season == Seasons.AUTUMN) {
+         Item seed = state.getBlock().asItem();
+         if (seed != cropItem(state, result)) {
+            result.add(new ItemStack(seed, 1 + world.random.nextInt(2)));
+         }
+      }
+
+      if (breaker instanceof ServerPlayerEntity blessed
+         && com.greekgods.mod.powers.Powers.has(PlayerProgressionSync.get(blessed), com.greekgods.mod.powers.Powers.HARVEST_BLESSING)
+         && world.random.nextFloat() < 0.15F) {
+         if (PoseidonPowers.addAbsorption(blessed, 2.0F) > 0.0F) {
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, blessed.getX(), blessed.getBodyY(0.8), blessed.getZ(), 5, 0.3, 0.3, 0.3, 0.0);
+         }
       }
 
       if (isIchorSoil(world, pos.down())) {
@@ -200,27 +221,26 @@ public final class DemeterPowers {
          return;
       }
 
-      SoilState soil = soil(world);
       int treated = 0;
       for (BlockPos pos : BlockPos.iterate(center.add(-1, 0, -1), center.add(1, 0, 1))) {
-         if (world.getBlockState(pos).isOf(Blocks.FARMLAND) && soil.positions.add(pos.asLong())) {
+         if (world.getBlockState(pos).isOf(Blocks.FARMLAND)) {
+            BlockState old = world.getBlockState(pos);
+            world.setBlockState(pos, DemeterBlocks.ICHOR_FARMLAND.getDefaultState().with(FarmlandBlock.MOISTURE, old.get(FarmlandBlock.MOISTURE)), Block.NOTIFY_ALL);
             treated++;
             world.spawnParticles(ParticleTypes.CRIMSON_SPORE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6, 0.3, 0.05, 0.3, 0.0);
          }
       }
 
       if (treated == 0) {
-         player.sendMessage(Text.literal("This soil is already treated with Ichor.").formatted(Formatting.GRAY), true);
+         player.sendMessage(Text.literal("There is no farmland here to treat.").formatted(Formatting.GRAY), true);
          return;
       }
 
-      soil.markDirty();
       if (!player.getAbilities().creativeMode) {
          ichor.decrement(1);
       }
 
       world.playSound(null, center, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.PLAYERS, 0.8F, 1.3F);
-      player.sendMessage(Text.literal("Treated " + treated + " farmland with Ichor.").formatted(Formatting.GOLD), true);
    }
 
    private static void spreadBoneMeal(ServerWorld world, ServerPlayerEntity player, BlockPos center, BlockState centerState) {
@@ -249,13 +269,12 @@ public final class DemeterPowers {
    // ---------------------------------------------------------------- ticking
 
    private static void tickIchorSoil(ServerWorld world) {
+      // Older saves tracked treated farmland by position; turn those into real Ichor Farmland blocks.
       SoilState soil = soilIfPresent(world);
       if (soil == null || soil.positions.isEmpty()) {
          return;
       }
 
-      float chance = 60.0F * world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED) / 4096.0F;
-      Random random = world.random;
       boolean changed = false;
       for (var it = soil.positions.iterator(); it.hasNext(); ) {
          BlockPos pos = BlockPos.fromLong(it.nextLong());
@@ -263,23 +282,13 @@ public final class DemeterPowers {
             continue;
          }
 
-         if (!world.getBlockState(pos).isOf(Blocks.FARMLAND)) {
-            it.remove();
-            changed = true;
-            continue;
+         BlockState state = world.getBlockState(pos);
+         if (state.isOf(Blocks.FARMLAND)) {
+            world.setBlockState(pos, DemeterBlocks.ICHOR_FARMLAND.getDefaultState().with(FarmlandBlock.MOISTURE, state.get(FarmlandBlock.MOISTURE)), Block.NOTIFY_ALL);
          }
 
-         BlockPos crop = pos.up();
-         BlockState state = world.getBlockState(crop);
-         if (isGrowingPlant(state) && state.hasRandomTicks()) {
-            if (random.nextFloat() < chance) {
-               state.randomTick(world, crop, random);
-            }
-
-            if (random.nextInt(8) == 0) {
-               world.spawnParticles(ParticleTypes.CRIMSON_SPORE, crop.getX() + 0.5, crop.getY() + 0.2, crop.getZ() + 0.5, 1, 0.25, 0.1, 0.25, 0.0);
-            }
-         }
+         it.remove();
+         changed = true;
       }
 
       if (changed) {
@@ -338,8 +347,7 @@ public final class DemeterPowers {
    // ---------------------------------------------------------------- treated soil storage
 
    public static boolean isIchorSoil(ServerWorld world, BlockPos pos) {
-      SoilState soil = soilIfPresent(world);
-      return soil != null && soil.positions.contains(pos.asLong());
+      return world.getBlockState(pos).getBlock() instanceof IchorFarmlandBlock;
    }
 
    private static SoilState soil(ServerWorld world) {

@@ -178,6 +178,44 @@ public final class ModItems {
       "divine_sickle",
       new RepairableToolItem(MaterialSystem.Material.DEMETER_DIVINE, RepairableToolItem.Kind.HOE, settings("divine_sickle").rarity(net.minecraft.util.Rarity.EPIC))
    );
+   // ---- 1.2 gods: divine shards, armor and weapons
+   public static final Item DIVINE_SHARD_HERMES = shard("divine_shard_hermes");
+   public static final Item DIVINE_SHARD_ZEUS = shard("divine_shard_zeus");
+   public static final Item DIVINE_SHARD_DIONYSUS = shard("divine_shard_dionysus");
+   public static final Item DIVINE_SHARD_POSEIDON = shard("divine_shard_poseidon");
+   public static final Item DIVINE_SHARD_HADES = shard("divine_shard_hades");
+   public static final Item HERMES_DIVINE_HELMET = divineArmor("hermes_divine_helmet", MaterialSystem.Material.ELECTRUM, MaterialSystem.HERMES_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item HERMES_DIVINE_CHESTPLATE = divineArmor("hermes_divine_chestplate", MaterialSystem.Material.ELECTRUM, MaterialSystem.HERMES_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item HERMES_DIVINE_LEGGINGS = divineArmor("hermes_divine_leggings", MaterialSystem.Material.ELECTRUM, MaterialSystem.HERMES_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item HERMES_DIVINE_BOOTS = divineArmor("hermes_divine_boots", MaterialSystem.Material.ELECTRUM, MaterialSystem.HERMES_DIVINE_ARMOR, EquipmentType.BOOTS);
+   public static final Item ZEUS_DIVINE_HELMET = divineArmor("zeus_divine_helmet", MaterialSystem.Material.BRONZE, MaterialSystem.ZEUS_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item ZEUS_DIVINE_CHESTPLATE = divineArmor("zeus_divine_chestplate", MaterialSystem.Material.BRONZE, MaterialSystem.ZEUS_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item ZEUS_DIVINE_LEGGINGS = divineArmor("zeus_divine_leggings", MaterialSystem.Material.BRONZE, MaterialSystem.ZEUS_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item ZEUS_DIVINE_BOOTS = divineArmor("zeus_divine_boots", MaterialSystem.Material.BRONZE, MaterialSystem.ZEUS_DIVINE_ARMOR, EquipmentType.BOOTS);
+   public static final Item DIONYSUS_DIVINE_HELMET = divineArmor("dionysus_divine_helmet", null, MaterialSystem.DIONYSUS_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item DIONYSUS_DIVINE_CHESTPLATE = divineArmor("dionysus_divine_chestplate", null, MaterialSystem.DIONYSUS_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item DIONYSUS_DIVINE_LEGGINGS = divineArmor("dionysus_divine_leggings", null, MaterialSystem.DIONYSUS_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item DIONYSUS_DIVINE_BOOTS = divineArmor("dionysus_divine_boots", null, MaterialSystem.DIONYSUS_DIVINE_ARMOR, EquipmentType.BOOTS);
+   public static final Item POSEIDON_DIVINE_HELMET = divineArmor("poseidon_divine_helmet", null, MaterialSystem.POSEIDON_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item POSEIDON_DIVINE_CHESTPLATE = divineArmor("poseidon_divine_chestplate", null, MaterialSystem.POSEIDON_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item POSEIDON_DIVINE_LEGGINGS = divineArmor("poseidon_divine_leggings", null, MaterialSystem.POSEIDON_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item POSEIDON_DIVINE_BOOTS = divineArmor("poseidon_divine_boots", null, MaterialSystem.POSEIDON_DIVINE_ARMOR, EquipmentType.BOOTS);
+   public static final Item HELM_OF_DARKNESS = divineArmor("helm_of_darkness", null, MaterialSystem.HADES_DIVINE_ARMOR, EquipmentType.HELMET);
+   public static final Item HADES_DIVINE_CHESTPLATE = divineArmor("hades_divine_chestplate", null, MaterialSystem.HADES_DIVINE_ARMOR, EquipmentType.CHESTPLATE);
+   public static final Item HADES_DIVINE_LEGGINGS = divineArmor("hades_divine_leggings", null, MaterialSystem.HADES_DIVINE_ARMOR, EquipmentType.LEGGINGS);
+   public static final Item HADES_DIVINE_BOOTS = divineArmor("hades_divine_boots", null, MaterialSystem.HADES_DIVINE_ARMOR, EquipmentType.BOOTS);
+   public static final Item DIVINE_TRIDENT = register(
+      "divine_trident",
+      new com.greekgods.mod.athena.AthenaSpearItem(
+         settings("divine_trident").maxDamage(2000).enchantable(18).repairable(Items.PRISMARINE_CRYSTALS).rarity(net.minecraft.util.Rarity.EPIC), 11.0F, 4.0F
+      )
+   );
+   public static final Item BIDENT = register(
+      "bident",
+      new com.greekgods.mod.athena.AthenaSpearItem(
+         settings("bident").maxDamage(2000).enchantable(18).repairable(Items.NETHERITE_SCRAP).rarity(net.minecraft.util.Rarity.EPIC), 11.0F, 3.0F
+      )
+   );
    public static final Map<MaterialSystem.Material, Map<String, Item>> METAL_GEAR = registerMetalGear();
 
    private ModItems() {
@@ -224,7 +262,13 @@ public final class ModItems {
    }
 
    private static Item divineArmor(String name, MaterialSystem.Material metal, ArmorMaterial material, EquipmentType type) {
-      return register(name, new RepairableArmorItem(metal, material, type, settings(name).rarity(net.minecraft.util.Rarity.EPIC)));
+      return register(name, metal == null
+         ? new RepairableArmorItem(material, type, settings(name).rarity(net.minecraft.util.Rarity.EPIC))
+         : new RepairableArmorItem(metal, material, type, settings(name).rarity(net.minecraft.util.Rarity.EPIC)));
+   }
+
+   private static Item shard(String name) {
+      return register(name, new Item(settings(name).maxCount(16).rarity(net.minecraft.util.Rarity.RARE)));
    }
 
    private static ArmorMaterial fineSilverArmorMaterial() {

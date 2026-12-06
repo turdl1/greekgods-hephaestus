@@ -39,6 +39,14 @@ public abstract class PlayerEntityMixin {
    @Unique
    private Entity greekgods$attackTarget;
 
+   /** Hades' Ferryman's Toll: no experience orbs on death (half the levels are kept instead). */
+   @Inject(method = "getExperienceToDrop", at = @At("HEAD"), cancellable = true)
+   private void greekgods$ferryman(net.minecraft.server.world.ServerWorld world, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
+      if ((Object)this instanceof ServerPlayerEntity player && com.greekgods.mod.powers.HadesPowers.keepsXp(player)) {
+         cir.setReturnValue(0);
+      }
+   }
+
    @Inject(method = "attack", at = @At("HEAD"))
    private void greekgods$captureTarget(Entity target, CallbackInfo ci) {
       this.greekgods$attackTarget = target;

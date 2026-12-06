@@ -37,6 +37,15 @@ public final class ModEffects {
    /** Hephaestus's Forgeheart: melee hits ignite. */
    public static final RegistryEntry<StatusEffect> FORGEHEART = register("forgeheart", new MarkerEffect(StatusEffectCategory.BENEFICIAL, 0xE07020));
 
+   /** Zeus: Static Charge. Striking a charged mob releases a burst. */
+   public static final RegistryEntry<StatusEffect> CHARGED = register("charged", new MarkerEffect(StatusEffectCategory.HARMFUL, 0x9AD8FF));
+   /** Dionysus: Intoxication (nearby hostile mobs are afflicted while it lasts). */
+   public static final RegistryEntry<StatusEffect> INTOXICATED = register("intoxicated", new MarkerEffect(StatusEffectCategory.BENEFICIAL, 0x9A3AA0));
+   /** Hades: Shadow Step. */
+   public static final RegistryEntry<StatusEffect> SHADOW_FORM = register("shadow_form", new MarkerEffect(StatusEffectCategory.BENEFICIAL, 0x2A2238));
+   /** Fire Poison: keeps the target burning. */
+   public static final RegistryEntry<StatusEffect> SEARING = register("searing", new SearingEffect());
+
    private ModEffects() {
    }
 
@@ -50,6 +59,26 @@ public final class ModEffects {
    public static class MarkerEffect extends StatusEffect {
       public MarkerEffect(StatusEffectCategory category, int color) {
          super(category, color);
+      }
+   }
+
+   public static class SearingEffect extends StatusEffect {
+      public SearingEffect() {
+         super(StatusEffectCategory.HARMFUL, 0xE8641E);
+      }
+
+      @Override
+      public boolean canApplyUpdateEffect(int duration, int amplifier) {
+         return duration % 10 == 0;
+      }
+
+      @Override
+      public boolean applyUpdateEffect(ServerWorld world, LivingEntity entity, int amplifier) {
+         if (!entity.isFireImmune() && !entity.isWet()) {
+            entity.setFireTicks(Math.max(entity.getFireTicks(), 20));
+         }
+
+         return true;
       }
    }
 

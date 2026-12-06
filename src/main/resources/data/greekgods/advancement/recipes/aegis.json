@@ -1,0 +1,54 @@
+{
+   "criteria" : {
+      "has_greekgods_refined_diamond" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:refined_diamond"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_greekgods_steel_ingot" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "greekgods:steel_ingot"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_minecraft_shield" : {
+         "conditions" : {
+            "items" : [
+               {
+                  "items" : "minecraft:shield"
+               }
+            ]
+         },
+         "trigger" : "minecraft:inventory_changed"
+      },
+      "has_the_recipe" : {
+         "conditions" : {
+            "recipe" : "greekgods:aegis"
+         },
+         "trigger" : "minecraft:recipe_unlocked"
+      }
+   },
+   "parent" : "minecraft:recipes/root",
+   "requirements" : [
+      [
+         "has_the_recipe",
+         "has_greekgods_refined_diamond",
+         "has_greekgods_steel_ingot",
+         "has_minecraft_shield"
+      ]
+   ],
+   "rewards" : {
+      "recipes" : [
+         "greekgods:aegis"
+      ]
+   }
+}

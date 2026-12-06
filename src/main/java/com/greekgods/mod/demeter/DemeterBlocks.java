@@ -59,12 +59,29 @@ public final class DemeterBlocks {
       AbstractBlock.Settings.create().mapColor(MapColor.BROWN).solid().strength(0.5F).sounds(BlockSoundGroup.WOOL).pistonBehavior(PistonBehavior.DESTROY)
    );
 
+   public static final Block ICHOR_FARMLAND = register(
+      "ichor_farmland",
+      IchorFarmlandBlock::new,
+      AbstractBlock.Settings.create()
+         .mapColor(MapColor.DULL_RED)
+         .ticksRandomly()
+         .strength(0.6F)
+         .sounds(BlockSoundGroup.GRAVEL)
+         .blockVision((state, world, pos) -> true)
+         .suffocates((state, world, pos) -> true)
+   );
+   public static final Block ICHOR_SOIL = register(
+      "ichor_soil", Block::new, AbstractBlock.Settings.create().mapColor(MapColor.DULL_RED).strength(0.5F).sounds(BlockSoundGroup.GRAVEL)
+   );
+
    public static final Item COTTON_SEEDS = registerItem("cotton_seeds", COTTON, new Item.Settings().useItemPrefixedTranslationKey());
    public static final Item WILD_COTTON_ITEM = registerItem("wild_cotton", WILD_COTTON, new Item.Settings().useBlockPrefixedTranslationKey());
    public static final Item GOLDEN_APPLE_SAPLING_ITEM = registerItem(
       "golden_apple_sapling", GOLDEN_APPLE_SAPLING, new Item.Settings().useBlockPrefixedTranslationKey().rarity(net.minecraft.util.Rarity.RARE)
    );
    public static final Item GOLDEN_APPLE_LEAVES_ITEM = registerItem("golden_apple_leaves", GOLDEN_APPLE_LEAVES, new Item.Settings().useBlockPrefixedTranslationKey());
+   public static final Item ICHOR_FARMLAND_ITEM = registerItem("ichor_farmland", ICHOR_FARMLAND, new Item.Settings().useBlockPrefixedTranslationKey());
+   public static final Item ICHOR_SOIL_ITEM = registerItem("ichor_soil", ICHOR_SOIL, new Item.Settings().useBlockPrefixedTranslationKey());
    public static final Item CHOCOLATE_CAKE_ITEM = registerItem("chocolate_cake", CHOCOLATE_CAKE, new Item.Settings().useBlockPrefixedTranslationKey().maxCount(1));
 
    private DemeterBlocks() {
@@ -81,5 +98,8 @@ public final class DemeterBlocks {
    }
 
    public static void init() {
+      net.fabricmc.fabric.api.registry.TillableBlockRegistry.register(
+         ICHOR_SOIL, net.minecraft.item.HoeItem::canTillFarmland, ICHOR_FARMLAND.getDefaultState()
+      );
    }
 }

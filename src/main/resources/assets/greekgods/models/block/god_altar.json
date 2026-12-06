@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "greekgods:block/god_altar"
-  }
-}
+{"parent":"minecraft:block/cube_bottom_top","textures":{"top":"greekgods:block/god_altar_top","side":"greekgods:block/god_altar_side","bottom":"greekgods:block/god_altar_bottom"}}

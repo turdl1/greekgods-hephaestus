@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"greekgods:block/poseidon_idol"},"facing=east":{"model":"greekgods:block/poseidon_idol","y":90},"facing=south":{"model":"greekgods:block/poseidon_idol","y":180},"facing=west":{"model":"greekgods:block/poseidon_idol","y":270}}}

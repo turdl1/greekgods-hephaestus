@@ -1,24 +1,18 @@
 package com.greekgods.mod.powers;
 
-import com.greekgods.mod.god.God;
 import com.greekgods.mod.progression.GodPlayerData;
 import com.greekgods.mod.registry.ModEffects;
 import com.greekgods.mod.util.PlayerProgressionSync;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.CropBlock;
-import net.minecraft.block.Fertilizable;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -30,124 +24,96 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 
-/** Button/key-activated powers: each god's vow power and Demeter's Frost Wave. */
+/** Runs button/key-activated powers. Cooldowns live in the player's data and are only shown in the inventory. */
 public final class ActivePowers {
-   public static final int VOW_POWER = 0;
-   public static final int FROST_WAVE = 1;
-   public static final String FROST_FLAG = "demeter:frost_wave";
-
    private ActivePowers() {
    }
 
-   public static int vowCooldownTicks(God god) {
-      return switch (god) {
-         case HEPHAESTUS -> 90 * 20;
-         case ATHENA, DEMETER -> 120 * 20;
-      };
-   }
-
-   public static final int FROST_COOLDOWN_TICKS = 45 * 20;
-
-   /** Name and one-paragraph description, shared by the inventory "?" tooltip, altar and Monster Book. */
-   public static String powerName(God god) {
-      return switch (god) {
-         case HEPHAESTUS -> "Forgeheart";
-         case ATHENA -> "Aegis Stance";
-         case DEMETER -> "Harvest Bloom";
-      };
-   }
-
-   public static String powerDescription(God god) {
-      return switch (god) {
-         case HEPHAESTUS -> "A flame burst deals 6 damage to hostile mobs within 5 blocks and sets them alight. For 15 s you have Fire Resistance and Strength I, and your melee hits ignite targets.";
-         case ATHENA -> "For 10 s: Resistance II, projectiles that hit you are reflected back, and hostile mobs within 16 blocks glow and are weakened.";
-         case DEMETER -> "Every crop, sapling and stem within 7 blocks advances 3 growth stages. You gain Regeneration II for 8 s and are fully fed.";
-      };
-   }
-
-   public static final String FROST_DESCRIPTION = "A wave of frost (8 blocks) deals 4 damage and Slowness II to hostile mobs, puts out fires and burning creatures, and freezes surface water into ice that melts on its own.";
-
    public static void register() {
       ServerTickEvents.END_SERVER_TICK.register(server -> {
-         if (server.getTicks() % 10 != 0) {
+         if (server.getTicks() % 20 != 0) {
             return;
          }
 
+         // 1.1 showed cooldowns as status effects; they are now only shown in the inventory.
          for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            GodPlayerData data = PlayerProgressionSync.get(player);
-            long now = player.getServerWorld().getTime();
-            keepCooldownEffect(player, ModEffects.VOW_COOLDOWN, data.vowPowerReadyAt - now);
-            keepCooldownEffect(player, ModEffects.FROST_COOLDOWN, data.frostReadyAt - now);
+            if (player.hasStatusEffect(ModEffects.VOW_COOLDOWN)) {
+               player.removeStatusEffect(ModEffects.VOW_COOLDOWN);
+            }
+
+            if (player.hasStatusEffect(ModEffects.FROST_COOLDOWN)) {
+               player.removeStatusEffect(ModEffects.FROST_COOLDOWN);
+            }
          }
       });
    }
 
-   /** Milk and death clear status effects; the real cooldown lives in the player's data, so the timer is put back. */
-   private static void keepCooldownEffect(ServerPlayerEntity player, RegistryEntry<StatusEffect> effect, long remaining) {
-      StatusEffectInstance current = player.getStatusEffect(effect);
-      if (remaining <= 0L) {
-         if (current != null) {
-            player.removeStatusEffect(effect);
-         }
-      } else if (current == null || Math.abs(current.getDuration() - remaining) > 20) {
-         player.removeStatusEffect(effect);
-         player.addStatusEffect(new StatusEffectInstance(effect, (int)remaining, 0, false, false, true));
+   /** Uses the sworn god's vow power. */
+   public static void useVowPower(ServerPlayerEntity player) {
+      GodPlayerData data = PlayerProgressionSync.get(player);
+      if (data.activeVow == null) {
+         fail(player, "You have not sworn a vow.");
+         return;
       }
+
+      Powers.Power power = Powers.vowPower(data.activeVow);
+      if (power == null || !power.active()) {
+         fail(player, data.activeVow.displayName + "'s vow power is passive.");
+         return;
+      }
+
+      use(player, power.id());
    }
 
-   public static void use(ServerPlayerEntity player, int ability) {
+   public static void use(ServerPlayerEntity player, String powerId) {
+      Powers.Power power = Powers.byId(powerId);
+      if (power == null || !power.active()) {
+         return;
+      }
+
       GodPlayerData data = PlayerProgressionSync.get(player);
+      if (!Powers.has(data, power)) {
+         fail(player, power.vow() && data.hasFlag(power.flag())
+            ? power.name() + " needs " + power.god().displayName + "'s vow."
+            : power.name() + " is unlocked at " + power.god().displayName + " Level " + power.level() + ".");
+         return;
+      }
+
       ServerWorld world = player.getServerWorld();
       long now = world.getTime();
-      if (ability == VOW_POWER) {
-         God god = data.activeVow;
-         if (god == null) {
-            fail(player, "You have not sworn a vow. Take one at a God Altar (Vows button).");
-            return;
-         }
+      if (data.onCooldown(power.id(), now)) {
+         fail(player, power.name() + " is recharging (" + Powers.formatTicks(data.readyAt(power.id()) - now) + ").");
+         return;
+      }
 
-         if (now < data.vowPowerReadyAt) {
-            fail(player, powerName(god) + " is recharging (" + (data.vowPowerReadyAt - now) / 20L + " s).");
-            return;
-         }
-
-         switch (god) {
-            case HEPHAESTUS -> forgeheart(player, world);
-            case ATHENA -> aegisStance(player, world);
-            case DEMETER -> harvestBloom(player, world);
-         }
-
-         data.vowPowerReadyAt = now + vowCooldownTicks(god);
-         player.addStatusEffect(new StatusEffectInstance(ModEffects.VOW_COOLDOWN, vowCooldownTicks(god), 0, false, false, true));
-         PlayerProgressionSync.markDirty(player);
-      } else if (ability == FROST_WAVE) {
-         if (!data.hasFlag(FROST_FLAG)) {
-            fail(player, "Frost Wave is unlocked at Demeter Level 6.");
-            return;
-         }
-
-         if (now < data.frostReadyAt) {
-            fail(player, "Frost Wave is recharging (" + (data.frostReadyAt - now) / 20L + " s).");
-            return;
-         }
-
-         frostWave(player, world);
-         data.frostReadyAt = now + FROST_COOLDOWN_TICKS;
-         player.addStatusEffect(new StatusEffectInstance(ModEffects.FROST_COOLDOWN, FROST_COOLDOWN_TICKS, 0, false, false, true));
+      boolean used = switch (power.id()) {
+         case "forgeheart" -> forgeheart(player, world);
+         case "aegis_stance" -> aegisStance(player, world);
+         case "frost_wave" -> frostWave(player, world);
+         case "cycle_of_seasons" -> Seasons.cycle(player);
+         case "windstep" -> HermesPowers.windstep(player);
+         case "wrath_of_olympus" -> ZeusPowers.wrathOfOlympus(player);
+         case "intoxication" -> DionysusPowers.intoxication(player);
+         case "tidal_surge" -> PoseidonPowers.tidalSurge(player);
+         case "shadow_step" -> HadesPowers.shadowStep(player);
+         default -> false;
+      };
+      if (used) {
+         data.startCooldown(power.id(), now, power.cooldownTicks());
          PlayerProgressionSync.markDirty(player);
       }
    }
 
-   private static void fail(ServerPlayerEntity player, String message) {
+   static void fail(ServerPlayerEntity player, String message) {
       player.sendMessage(Text.literal(message).formatted(Formatting.GRAY), true);
    }
 
-   private static Iterable<LivingEntity> hostilesAround(ServerPlayerEntity player, double radius) {
+   public static Iterable<LivingEntity> hostilesAround(ServerPlayerEntity player, double radius) {
       return player.getServerWorld()
          .getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(radius), e -> e != player && e.isAlive() && e instanceof Monster);
    }
 
-   private static void forgeheart(ServerPlayerEntity player, ServerWorld world) {
+   private static boolean forgeheart(ServerPlayerEntity player, ServerWorld world) {
       world.spawnParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 120, 2.5, 1.0, 2.5, 0.08);
       world.spawnParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 1.0, player.getZ(), 20, 1.5, 0.5, 1.5, 0.0);
       world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.0F, 0.7F);
@@ -159,9 +125,10 @@ public final class ActivePowers {
       player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 300, 0));
       player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 300, 0));
       player.addStatusEffect(new StatusEffectInstance(ModEffects.FORGEHEART, 300, 0));
+      return true;
    }
 
-   private static void aegisStance(ServerPlayerEntity player, ServerWorld world) {
+   private static boolean aegisStance(ServerPlayerEntity player, ServerWorld world) {
       world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE.value(), SoundCategory.PLAYERS, 1.0F, 0.8F);
       world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_EVOKER_CAST_SPELL, SoundCategory.PLAYERS, 0.7F, 1.4F);
       world.spawnParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0, player.getZ(), 80, 1.0, 1.0, 1.0, 0.5);
@@ -171,58 +138,31 @@ public final class ActivePowers {
          target.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 200, 0));
          target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 200, 0));
       }
+
+      return true;
    }
 
-   private static void harvestBloom(ServerPlayerEntity player, ServerWorld world) {
-      BlockPos origin = player.getBlockPos();
-      int grown = 0;
-      for (BlockPos pos : BlockPos.iterate(origin.add(-7, -2, -7), origin.add(7, 2, 7))) {
-         BlockState state = world.getBlockState(pos);
-         if (state.getBlock() instanceof CropBlock crop) {
-            if (!crop.isMature(state)) {
-               world.setBlockState(pos, crop.withAge(Math.min(crop.getMaxAge(), crop.getAge(state) + 3)), Block.NOTIFY_LISTENERS);
-               grown++;
-               world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3, 0.3, 0.3, 0.3, 0.0);
-            }
-         } else if (state.getBlock() instanceof Fertilizable fertilizable && !state.isIn(BlockTags.DIRT) && !state.isOf(Blocks.GRASS_BLOCK)
-            && !state.isOf(Blocks.MOSS_BLOCK)) {
-            BlockPos immutable = pos.toImmutable();
-            for (int i = 0; i < 3; i++) {
-               BlockState current = world.getBlockState(immutable);
-               if (current.getBlock() instanceof Fertilizable f && f.isFertilizable(world, immutable, current)) {
-                  f.grow(world, world.random, immutable, current);
-               }
-            }
+   public static final int FROST_RADIUS = 10;
 
-            grown++;
-            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3, 0.3, 0.3, 0.3, 0.0);
-         }
-      }
-
-      world.playSound(null, origin, SoundEvents.ITEM_BONE_MEAL_USE, SoundCategory.PLAYERS, 1.0F, 0.8F);
-      world.playSound(null, origin, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 1.0F);
-      player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 160, 1));
-      player.getHungerManager().add(20, 1.0F);
-      player.sendMessage(Text.literal("Harvest Bloom: " + grown + " plants quickened.").formatted(Formatting.GREEN), true);
-   }
-
-   private static void frostWave(ServerPlayerEntity player, ServerWorld world) {
+   private static boolean frostWave(ServerPlayerEntity player, ServerWorld world) {
       BlockPos origin = player.getBlockPos();
       world.playSound(null, origin, SoundEvents.BLOCK_POWDER_SNOW_PLACE, SoundCategory.PLAYERS, 1.5F, 0.6F);
       world.playSound(null, origin, SoundEvents.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.PLAYERS, 1.0F, 1.2F);
-      world.spawnParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 0.5, player.getZ(), 200, 4.0, 0.5, 4.0, 0.05);
-      for (LivingEntity target : hostilesAround(player, 8.0)) {
-         target.damage(world, player.getDamageSources().freeze(), 4.0F);
-         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 1));
+      world.spawnParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 0.5, player.getZ(), 260, 5.0, 0.5, 5.0, 0.05);
+      for (LivingEntity target : hostilesAround(player, FROST_RADIUS)) {
+         target.damage(world, player.getDamageSources().freeze(), 6.0F);
+         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 160, 2));
+         target.setFrozenTicks(Math.max(target.getFrozenTicks(), target.getMinFreezeDamageTicks() + 100));
          target.extinguish();
       }
 
-      for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class, new Box(origin).expand(8.0), LivingEntity::isOnFire)) {
+      for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class, new Box(origin).expand(FROST_RADIUS), LivingEntity::isOnFire)) {
          entity.extinguish();
       }
 
-      for (BlockPos pos : BlockPos.iterate(origin.add(-8, -3, -8), origin.add(8, 3, 8))) {
-         if (pos.getSquaredDistance(origin) > 64.0) {
+      int r2 = FROST_RADIUS * FROST_RADIUS;
+      for (BlockPos pos : BlockPos.iterate(origin.add(-FROST_RADIUS, -3, -FROST_RADIUS), origin.add(FROST_RADIUS, 3, FROST_RADIUS))) {
+         if (pos.getSquaredDistance(origin) > r2) {
             continue;
          }
 
@@ -237,5 +177,7 @@ public final class ActivePowers {
             }
          }
       }
+
+      return true;
    }
 }

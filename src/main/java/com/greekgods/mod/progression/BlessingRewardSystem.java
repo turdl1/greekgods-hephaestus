@@ -23,13 +23,17 @@ public final class BlessingRewardSystem {
    }
 
    /** Returns null on success, or the message explaining why the offering was refused. */
-   public static String attemptCompleteLevel(ServerPlayerEntity player, GodPlayerData data, BlessingEntry entry, List<ItemStack> offered) {
+   public static String attemptCompleteLevel(ServerPlayerEntity player, GodPlayerData data, BlessingEntry entry, List<ItemStack> offered, boolean free) {
       String blocked = GodProgression.blockedReason(data, entry);
+      if (free && blocked != null && entry.level <= data.getLevel(entry.god) + 1) {
+         blocked = null; // the Debug Totem skips the vow requirement
+      }
+
       if (blocked != null) {
          return blocked;
       }
 
-      if (!offeringMatches(entry, offered)) {
+      if (!free && !offeringMatches(entry, offered)) {
          return "Fill the outlined altar slots with the required offering.";
       }
 
@@ -48,20 +52,17 @@ public final class BlessingRewardSystem {
          player.addExperience(entry.repeatXpReward);
       }
 
+      com.greekgods.mod.powers.GodPassives.sync(player, data);
       PlayerProgressionSync.markDirty(player);
       return null;
    }
 
+   /** Each offering slot must hold its own requirement in full (slots are laid out by {@link com.greekgods.mod.altar.AltarLayout}). */
    private static boolean offeringMatches(BlessingEntry entry, List<ItemStack> offered) {
-      HashMap<Item, Integer> missing = new HashMap<>(entry.offering);
-      for (ItemStack stack : offered) {
-         if (!stack.isEmpty()) {
-            missing.merge(stack.getItem(), -stack.getCount(), Integer::sum);
-         }
-      }
-
-      for (int count : missing.values()) {
-         if (count > 0) {
+      List<com.greekgods.mod.altar.AltarLayout.SlotSpec> specs = com.greekgods.mod.altar.AltarLayout.specsFor(entry.god, entry.level);
+      for (int i = 0; i < specs.size(); i++) {
+         ItemStack stack = i < offered.size() ? offered.get(i) : ItemStack.EMPTY;
+         if (!specs.get(i).accepts(stack) || stack.getCount() < specs.get(i).count()) {
             return false;
          }
       }
@@ -69,21 +70,12 @@ public final class BlessingRewardSystem {
       return true;
    }
 
+   /** Removes the consumed part of the offering; kept items (e.g. a mob head) stay in their slots. */
    public static void consumeOffering(BlessingEntry entry, List<ItemStack> offered) {
-      HashMap<Item, Integer> remaining = new HashMap<>(entry.offering);
-      for (int i = 0; i < offered.size() && !remaining.isEmpty(); i++) {
-         ItemStack stack = offered.get(i);
-         if (!stack.isEmpty()) {
-            Integer needed = remaining.get(stack.getItem());
-            if (needed != null && needed > 0) {
-               int taken = Math.min(needed, stack.getCount());
-               stack.decrement(taken);
-               if (needed - taken <= 0) {
-                  remaining.remove(stack.getItem());
-               } else {
-                  remaining.put(stack.getItem(), needed - taken);
-               }
-            }
+      List<com.greekgods.mod.altar.AltarLayout.SlotSpec> specs = com.greekgods.mod.altar.AltarLayout.specsFor(entry.god, entry.level);
+      for (int i = 0; i < specs.size() && i < offered.size(); i++) {
+         if (specs.get(i).requirement().consumed()) {
+            offered.get(i).decrement(specs.get(i).count());
          }
       }
    }
