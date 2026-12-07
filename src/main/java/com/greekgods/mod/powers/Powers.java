@@ -40,15 +40,15 @@ public final class Powers {
       "Harvesting grown crops sometimes grants an absorption heart.");
    public static final Power FROST_WAVE = add("frost_wave", God.DEMETER, 8, "Frost Wave", "demeter:frost_vow", true, true, DAY,
       "A wave of frost hurts and freezes hostile mobs within 10 blocks, puts out fires and freezes surface water.");
-   public static final Power CYCLE_OF_SEASONS = add("cycle_of_seasons", God.DEMETER, 10, "Cycle of Seasons", "demeter:seasons", true, false, 600,
-      "Turn the season. Spring quickens growth, Summer improves yields, Autumn adds drops, Winter brings snow and frost that slows hostile mobs.");
+   public static final Power CYCLE_OF_SEASONS = add("cycle_of_seasons", God.DEMETER, 10, "Winter", "demeter:seasons", true, false, 6000,
+      "While sworn to Demeter: bring Winter to the Overworld for 3 minutes. Snow falls instead of rain, and mobs that touch you or that you hit are chilled.");
    // ---- Hermes
    public static final Power DOUBLE_JUMP = add("double_jump", God.HERMES, 6, "Double Jump", "hermes:double_jump", false, false, 0,
       "Jump again in mid-air.");
    public static final Power WINDSTEP = add("windstep", God.HERMES, 8, "Windstep", "hermes:windstep", true, true, DAY,
       "For 30 s you run much faster and jump a little higher.");
    public static final Power WALL_RUN = add("wall_run", God.HERMES, 10, "Wall Run", "hermes:ascension", false, false, 0,
-      "Run along walls while moving fast through the air. You also take far less fall damage, can dash in mid-air with the sprint key, "
+      "Sprint and jump at a wall to run along it; look away from the wall to drop off. You also take far less fall damage, can dash in mid-air with the sprint key, "
          + "build speed from wall runs and quick jumps, and get a burst of speed when you change direction.");
    // ---- Zeus
    public static final Power STATIC_CHARGE = add("static_charge", God.ZEUS, 6, "Static Charge", "zeus:static_charge", false, false, 0,
@@ -70,7 +70,7 @@ public final class Powers {
    public static final Power TIDAL_SURGE = add("tidal_surge", God.POSEIDON, 8, "Tidal Surge", "poseidon:tidal_surge", true, true, DAY,
       "Send a wave forward that damages and pushes back hostile mobs and puts out fire. In water it carries you forward too.");
    public static final Power DEEP_DOMAIN = add("deep_domain", God.POSEIDON, 10, "Deep Domain", "poseidon:deep_domain", false, false, 0,
-      "Underwater, or more than 100 blocks from your spawn point, you move faster and gain an absorption heart. Entering water grants a blue heart.");
+      "Underwater, or more than 100 blocks from your spawn point, you move faster and have an extra golden heart that regenerates. Entering water grants a blue heart.");
    // ---- Hades
    public static final Power SOUL_HARVEST = add("soul_harvest", God.HADES, 6, "Soul Harvest", "hades:soul_harvest", false, false, 0,
       "Killed hostile mobs sometimes release souls that heal you. Stronger mobs release more.");

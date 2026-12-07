@@ -8,7 +8,7 @@ import net.minecraft.util.math.random.Random;
 /**
  * Unbreaking rework: items with Unbreaking (and all of the mod's metal gear) are never destroyed. At zero durability
  * they stay in the inventory as "Broken" and do nothing until repaired. Each durability loss has a chance to restore
- * durability instead (5% per Unbreaking level).
+ * durability instead (about 8% per Unbreaking level, 25% at III).
  */
 public final class ItemBreakage {
    private ItemBreakage() {
@@ -29,7 +29,7 @@ public final class ItemBreakage {
       }
 
       int unbreaking = EnchantmentEffects.level(stack, AthenaEnchanting.UNBREAKING);
-      if (unbreaking > 0 && random.nextFloat() < 0.05F * Math.min(5, unbreaking)) {
+      if (unbreaking > 0 && random.nextFloat() < 0.25F * Math.min(3, unbreaking) / 3.0F) {
          stack.setDamage(Math.max(0, stack.getDamage() - amount));
          return true;
       }

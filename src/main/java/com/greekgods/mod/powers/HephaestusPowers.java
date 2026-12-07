@@ -137,7 +137,7 @@ public final class HephaestusPowers {
             if (var14.hasFlag("power:wrath_of_the_forge") && var3 > 16.0F) {
                long var7 = var12.getWorld().getTime();
                Long var9 = WRATH_COOLDOWN.get(var12.getUuid());
-               if (var9 == null || var7 - var9 >= 160L) {
+               if (var9 == null || var7 - var9 >= 160L || com.greekgods.mod.util.DebugTotem.isHolding(var12)) {
                   WRATH_COOLDOWN.put(var12.getUuid(), var7);
                   triggerWrathOfTheForge(var12, var1, var3);
                }

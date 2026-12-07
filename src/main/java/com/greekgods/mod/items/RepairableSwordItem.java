@@ -88,7 +88,7 @@ public class RepairableSwordItem extends SwordItem {
          TagKey.of(RegistryKeys.BLOCK, Identifier.of("minecraft", "incorrect_for_iron_tool")),
          var2,
          var3,
-         var0 == MaterialSystem.Material.HEPHAESTUS_DIVINE ? 9.0F : 2.0F,
+         var0 == MaterialSystem.Material.HEPHAESTUS_DIVINE ? 5.0F : 2.0F, // divine sword: 1 + 5 + 3 = 9 attack damage
          var4,
          TagKey.of(
             RegistryKeys.ITEM,

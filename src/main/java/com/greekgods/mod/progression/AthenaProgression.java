@@ -54,7 +54,7 @@ public final class AthenaProgression {
             .xp(140)
             .repeatXp(25)
             .describeReward(tierLine(3))
-            .build()
+            .repeatGift(Items.ARROW, 16, "Arrows").build()
       );
       GodProgression.add(
          BlessingEntry.builder(G, 4, "the_aegis", "The Aegis")
@@ -101,7 +101,7 @@ public final class AthenaProgression {
             .describeReward("Owl's Sight (passive)")
             .describeReward(tierLine(6))
             .describePower("Owl's Sight (passive): " + com.greekgods.mod.powers.Powers.OWL_SIGHT.description())
-            .build()
+            .repeatGift(Items.EXPERIENCE_BOTTLE, 4, "Bottles o' Enchanting").build()
       );
       GodProgression.add(
          BlessingEntry.builder(G, 7, "mastery", "Mastery")
@@ -114,7 +114,7 @@ public final class AthenaProgression {
             .flags(AthenaEnchanting.MASTERY_FLAG)
             .describeReward(tierLine(7))
             .describeReward("Anvil enchanting costs are halved")
-            .build()
+            .repeatGift(Items.LAPIS_LAZULI, 16, "Lapis Lazuli").repeatGift(Items.BOOK, 2, "Books").build()
       );
       GodProgression.add(BlessingEntry.builder(G, 8, "athena_vow", "Athena's Vow")
          .require(ModItems.STEEL_INGOT, 32).require(ModItems.REFINED_DIAMOND, 16).require(Items.LAPIS_LAZULI, 64).require(Items.EMERALD, 64).require(ModItems.MONSTER_ESSENCE, 24).require(ModItems.ICHOR, 4)
@@ -150,13 +150,8 @@ public final class AthenaProgression {
             .xp(1000)
             .repeatXp(100)
             .flags("athena:wisdom_of_war")
-            .onFirstComplete((player, data) -> {
-               if (GodProgression.firstEver(data, G, 10)) {
-                  GodProgression.giveItems(player, ModItems.NECTAR, 1);
-               }
-            })
+            .nectar()
             .describeReward("Wisdom of War power")
-            .describeReward("1 Nectar (first time only): drink it for +1 permanent heart")
             .describeReward("Large XP reward")
             .describePower(
                "Wisdom of War (passive): " + com.greekgods.mod.powers.Powers.WISDOM_OF_WAR.description()

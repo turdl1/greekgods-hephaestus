@@ -22,7 +22,7 @@ public final class ZeusProgression {
          .standardXp().passive(STORM_SENSE_FLAG, "Storm Sense", "+15% melee damage while it rains on you.").build());
       GodProgression.add(BlessingEntry.builder(G, 3, "grounded", "Grounded")
          .require(ModItems.MONSTER_ESSENCE, 32).require(Items.BLAZE_ROD, 4).require(Items.LIGHTNING_ROD, 4).require(Items.EMERALD, 16)
-         .standardXp().passive("zeus:grounded", "Grounded", "lightning can't hurt you.").build());
+         .standardXp().passive("zeus:grounded", "Grounded", "lightning can't hurt you.").repeatGift(Items.GUNPOWDER, 8, "Gunpowder").build());
       GodProgression.add(BlessingEntry.builder(G, 4, "charged_arrows", "Charged Arrows")
          .require(ModItems.MONSTER_ESSENCE, 40).require(Items.BLAZE_ROD, 8).require(Items.ARROW, 32).require(Items.EMERALD, 24)
          .standardXp().passive("zeus:charged_arrows", "Charged Arrows", "arrows that hit under open sky sometimes call down lightning.").build());
@@ -31,10 +31,10 @@ public final class ZeusProgression {
          .standardXp().passive("zeus:vigor", "Vigor", "+10% attack speed.").build());
       GodProgression.add(BlessingEntry.builder(G, 6, "static_charge", "Static Charge")
          .require(ModItems.MONSTER_ESSENCE, 56).require(Items.BLAZE_ROD, 8).require(Items.NAUTILUS_SHELL, 1).require(Items.EMERALD, 48)
-         .standardXp().power(Powers.STATIC_CHARGE).build());
+         .standardXp().power(Powers.STATIC_CHARGE).repeatGift(Items.BLAZE_ROD, 2, "Blaze Rods").build());
       GodProgression.add(BlessingEntry.builder(G, 7, "storm_shield", "Storm Shield")
          .require(ModItems.MONSTER_ESSENCE, 64).require(Items.BLAZE_ROD, 16).require(Items.BONE, 64).require(Items.EMERALD, 64)
-         .standardXp().passive(STORM_SHIELD_FLAG, "Storm Shield", "monsters deal 15% less damage to you while it rains on you.").build());
+         .standardXp().passive(STORM_SHIELD_FLAG, "Storm Shield", "monsters deal 15% less damage to you while it rains on you.").repeatGift(Items.ARROW, 32, "Arrows").repeatGift(Items.BLAZE_ROD, 2, "Blaze Rods").build());
       GodProgression.add(BlessingEntry.builder(G, 8, "zeus_vow", "Zeus' Vow")
          .require(ModItems.MONSTER_ESSENCE, 80).require(Items.BLAZE_ROD, 16).require(Items.NAUTILUS_SHELL, 2).require(Items.EMERALD, 64).require(ModItems.ICHOR, 4)
          .standardXp().power(Powers.CHAIN_LIGHTNING).build());

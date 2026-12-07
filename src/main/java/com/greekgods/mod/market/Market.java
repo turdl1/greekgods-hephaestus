@@ -165,6 +165,15 @@ public final class Market {
       sell(VillagerProfession.FISHERMAN, 1, Items.NAUTILUS_SHELL);
       sell(VillagerProfession.SHEPHERD, 8, ModFoods.FABRIC);
       sell(VillagerProfession.FLETCHER, 64, Items.STICK, Items.ARROW);
+      // Every kind of arrow: the better the arrow, the fewer it takes to make an Emerald.
+      sell(VillagerProfession.FLETCHER, 48, ModItems.COPPER_ARROW);
+      sell(VillagerProfession.FLETCHER, 32, ModItems.BRONZE_ARROW);
+      sell(VillagerProfession.FLETCHER, 24, ModItems.IRON_ARROW);
+      sell(VillagerProfession.FLETCHER, 16, ModItems.STEEL_ARROW, Items.SPECTRAL_ARROW);
+      sell(VillagerProfession.FLETCHER, 12, ModItems.SILVER_ARROW);
+      sell(VillagerProfession.FLETCHER, 8, ModItems.ELECTRUM_ARROW, Items.TIPPED_ARROW);
+      sell(VillagerProfession.FLETCHER, 4, ModItems.DIAMOND_ARROW);
+      sell(VillagerProfession.FLETCHER, 2, ModItems.NETHERITE_ARROW);
       sell(VillagerProfession.FLETCHER, 24, Items.STRING, Items.FEATHER, Items.FLINT);
       sell(VillagerProfession.LIBRARIAN, 48, Items.PAPER);
       sell(VillagerProfession.LIBRARIAN, 8, Items.BOOK);

@@ -21,7 +21,7 @@ public final class HadesProgression {
          .standardXp().passive(GOLD_TRIBUTE_FLAG, "Gold Tribute", "piglins treat you as if you wore gold.").build());
       GodProgression.add(BlessingEntry.builder(G, 3, "soul_walker", "Soul Walker")
          .require(Items.SOUL_SOIL, 32).require(Items.BASALT, 16).require(Items.MAGMA_CREAM, 8).require(ModItems.MONSTER_ESSENCE, 16).require(Items.EMERALD, 24)
-         .standardXp().passive("hades:soul_walker", "Soul Walker", "you are faster on soul sand and soul soil.").build());
+         .standardXp().passive("hades:soul_walker", "Soul Walker", "you are faster on soul sand and soul soil.").repeatGift(Items.GOLD_INGOT, 4, "Gold Ingots").build());
       GodProgression.add(BlessingEntry.builder(G, 4, "deaths_door", "Death's Door")
          .require(Items.CRYING_OBSIDIAN, 4).require(Items.GHAST_TEAR, 2).require(Items.BONE_BLOCK, 16).require(ModItems.MONSTER_ESSENCE, 20).require(Items.EMERALD, 32)
          .standardXp().passive("hades:deaths_door", "Death's Door", "Resistance while you have 3 hearts or fewer.").build());
@@ -30,10 +30,10 @@ public final class HadesProgression {
          .standardXp().passive("hades:ashen_hide", "Ashen Hide", "+2 armor in the Nether.").build());
       GodProgression.add(BlessingEntry.builder(G, 6, "soul_harvest", "Soul Harvest")
          .require(Items.WITHER_SKELETON_SKULL, 1).require(Items.BONE, 32).require(ModItems.MONSTER_ESSENCE, 32).require(Items.EMERALD, 48)
-         .standardXp().power(Powers.SOUL_HARVEST).build());
+         .standardXp().power(Powers.SOUL_HARVEST).repeatGift(Items.BONE_BLOCK, 8, "Bone Blocks").repeatGift(Items.GOLD_INGOT, 4, "Gold Ingots").build());
       GodProgression.add(BlessingEntry.builder(G, 7, "ferryman", "Ferryman's Toll")
          .require(Items.NETHERITE_SCRAP, 4).require(Items.SOUL_SOIL, 16).require(ModItems.MONSTER_ESSENCE, 32).require(Items.EMERALD, 64)
-         .standardXp().passive("hades:ferryman", "Ferryman's Toll", "when you die you keep half your levels instead of dropping experience.").build());
+         .standardXp().passive("hades:ferryman", "Ferryman's Toll", "when you die you keep half your levels.").repeatGift(Items.NETHERITE_SCRAP, 1, "Netherite Scrap").build());
       GodProgression.add(BlessingEntry.builder(G, 8, "hades_vow", "Hades' Vow")
          .require(Items.TOTEM_OF_UNDYING, 1).require(Items.SOUL_SOIL, 16).require(ModItems.MONSTER_ESSENCE, 40).require(Items.EMERALD, 64).require(ModItems.ICHOR, 4)
          .standardXp().power(Powers.DEATHS_BARGAIN).build());

@@ -34,7 +34,7 @@ public class GreekGodsMod implements ModInitializer {
    public static final Logger LOGGER = LoggerFactory.getLogger("greekgods");
 
    public void onInitialize() {
-      LOGGER.info("[GreekGods] Initializing Greek Gods 1.1 (Hephaestus, Athena, Demeter)");
+      LOGGER.info("[GreekGods] Initializing Greek Gods 1.3");
       ModSounds.init();
       ModEffects.init();
       ModItems.init();
@@ -67,9 +67,10 @@ public class GreekGodsMod implements ModInitializer {
       com.greekgods.mod.powers.HadesPowers.register();
       com.greekgods.mod.powers.Seasons.register();
       EnchantmentEffects.register();
+      com.greekgods.mod.util.DamageNumbers.register();
       ModTrades.init();
       PlayerProgressionSync.registerServerEvents();
-      LOGGER.info("[GreekGods] Greek Gods 1.1 ready.");
+      LOGGER.info("[GreekGods] Greek Gods 1.3 ready.");
    }
 
    private static final class ModBlockEntitiesInit {

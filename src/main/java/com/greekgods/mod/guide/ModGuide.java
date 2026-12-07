@@ -57,7 +57,7 @@ public final class ModGuide {
             + "(usable from Hephaestus Level 2).";
          case "greekgods:aqua_fortis" -> "Craft 1 Glass Bottle + 1 Iron Ingot + 1 Spider Eye, or put a Glass Bottle in the Brewing Stand's extra slot while it brews.";
          case "greekgods:fine_silver_ingot" -> "Alloy Forge: 4 Silver Ingots in the grid + 1 Aqua Fortis in the refining-agent slot, plus fuel -> 4 Fine Silver Ingots.";
-         case "greekgods:fine_silver_helmet" -> "Craft 5 Fine Silver Ingots in the helmet shape. Fine Silver comes from the Alloy Forge "
+         case "greekgods:fine_silver_helmet" -> "Craft 5 Fine Silver Ingots in the helmet shape with 1 Refined Diamond in the top middle. Fine Silver comes from the Alloy Forge "
             + "(4 Silver Ingots + 1 Aqua Fortis agent -> 4).";
          case "greekgods:refined_diamond" -> "Alloy Forge: 4 Diamonds in the grid + 1 Aqua Fortis in the refining-agent slot, plus fuel -> 4 Refined Diamonds.";
          case "greekgods:electrum_ingot" -> "Alloy Forge: 2 Gold Ingots + 2 Fine Silver Ingots in the grid + 1 refining agent (Limestone, Aqua Fortis or Blaze Powder), "
@@ -68,7 +68,76 @@ public final class ModGuide {
          case "greekgods:crystallized_honey" -> "Given by this altar when you repeat a completed level: Level 3 gives 1, Levels 6 and 7 give 2 each.";
          case "greekgods:ichor" -> "Mine Ichor Ore in the Nether (netherrack, basalt or blackstone, y 32 to 120) with an iron-tier pickaxe. "
             + "It drops Ichor (Fortune adds more); Silk-Touched ore can be smelted into Ichor.";
-         default -> "Obtained the normal Minecraft way. The Monster Book lists every recipe added by this mod.";
+         case "minecraft:arrow" -> "Craft Flint + Stick + Feather -> 4 Arrows, or collect them from Skeletons and Fletcher villagers.";
+         case "minecraft:basalt" -> "Mine it in Basalt Deltas and Soul Sand Valleys in the Nether.";
+         case "minecraft:blackstone" -> "Mine it in Basalt Deltas, around Bastion Remnants and in Nether lava lakes.";
+         case "minecraft:blaze_powder" -> "Craft 1 Blaze Rod -> 2 Blaze Powder.";
+         case "minecraft:blaze_rod" -> "Dropped by Blazes, which spawn in Nether Fortresses.";
+         case "minecraft:bone" -> "Dropped by Skeletons; also found in desert temples and other chests.";
+         case "minecraft:bone_block" -> "Craft 9 Bone Meal; also found in Nether fossils and desert/swamp fossils.";
+         case "minecraft:book" -> "Craft 3 Paper + 1 Leather, or break Bookshelves.";
+         case "minecraft:bow" -> "Craft 3 Sticks + 3 String, or get one from Skeletons and Fletcher villagers.";
+         case "minecraft:cake" -> "Craft 3 Milk Buckets, 2 Sugar, 1 Egg and 3 Wheat.";
+         case "minecraft:cod" -> "Catch it with a Fishing Rod or kill Cod in oceans.";
+         case "minecraft:compass" -> "Craft 4 Iron Ingots around 1 Redstone Dust.";
+         case "minecraft:crossbow" -> "Craft 3 Sticks, 2 String, 1 Iron Ingot and 1 Tripwire Hook, or get one from Pillagers.";
+         case "minecraft:crying_obsidian" -> "Found in Ruined Portals and Bastion Remnants, or bartered from Piglins.";
+         case "minecraft:dragon_breath" -> "Use a Glass Bottle on the Ender Dragon's breath attack in the End.";
+         case "minecraft:egg" -> "Laid by Chickens every few minutes.";
+         case "minecraft:ender_pearl" -> "Dropped by Endermen; Cleric villagers also sell them.";
+         case "minecraft:experience_bottle" -> "Bought from Cleric villagers or found in chests (Pillager Outposts, Shipwrecks).";
+         case "minecraft:feather" -> "Dropped by Chickens.";
+         case "minecraft:fermented_spider_eye" -> "Craft a Spider Eye + Brown Mushroom + Sugar.";
+         case "minecraft:ghast_tear" -> "Dropped by Ghasts in the Nether.";
+         case "minecraft:glass_bottle" -> "Craft 3 Glass in a V shape -> 3 Glass Bottles.";
+         case "minecraft:glistering_melon_slice" -> "Craft 1 Melon Slice surrounded by 8 Gold Nuggets.";
+         case "minecraft:glowstone_dust" -> "Break Glowstone in the Nether, or get it from Witches and Cleric villagers.";
+         case "minecraft:glow_berries" -> "Pick them from Cave Vines in Lush Caves.";
+         case "minecraft:glow_ink_sac" -> "Dropped by Glow Squid in dark underground water.";
+         case "minecraft:golden_carrot" -> "Craft 1 Carrot surrounded by 8 Gold Nuggets.";
+         case "minecraft:gold_block" -> "Craft 9 Gold Ingots.";
+         case "minecraft:gold_ingot" -> "Mine Gold Ore (smelt the Raw Gold) or kill Zombified Piglins.";
+         case "minecraft:gunpowder" -> "Dropped by Creepers, Ghasts and Witches.";
+         case "minecraft:hay_block" -> "Craft 9 Wheat; also found in villages.";
+         case "minecraft:heart_of_the_sea" -> "Found in buried treasure chests (follow a Buried Treasure Map from shipwrecks or ocean ruins).";
+         case "minecraft:kelp" -> "Break Kelp growing in oceans.";
+         case "minecraft:lapis_lazuli" -> "Mine Lapis Lazuli Ore underground.";
+         case "minecraft:leather" -> "Dropped by Cows, Horses and Llamas.";
+         case "minecraft:lightning_rod" -> "Craft 3 Copper Ingots in a column.";
+         case "minecraft:magma_cream" -> "Dropped by Magma Cubes, or craft Slimeball + Blaze Powder.";
+         case "minecraft:nautilus_shell" -> "Fished up as treasure, dropped by Drowned holding one, or sold by Wandering Traders.";
+         case "minecraft:netherite_scrap" -> "Smelt Ancient Debris (deep in the Nether, y 8 to 22).";
+         case "minecraft:nether_bricks" -> "Craft 4 Nether Bricks (smelted Netherrack), or mine them from Nether Fortresses.";
+         case "minecraft:nether_star" -> "Dropped by the Wither.";
+         case "minecraft:nether_wart" -> "Found in Nether Fortresses; plant it on Soul Sand to grow more.";
+         case "minecraft:packed_ice" -> "Craft 9 Ice, or mine it in Ice Spikes and frozen biomes with Silk Touch.";
+         case "minecraft:paper" -> "Craft 3 Sugar Cane -> 3 Paper.";
+         case "minecraft:phantom_membrane" -> "Dropped by Phantoms, which come for players who haven't slept for a few nights.";
+         case "minecraft:prismarine_crystals" -> "Dropped by Guardians around Ocean Monuments.";
+         case "minecraft:prismarine_shard" -> "Dropped by Guardians around Ocean Monuments.";
+         case "minecraft:rabbit_foot" -> "Sometimes dropped by Rabbits.";
+         case "minecraft:rabbit_hide" -> "Dropped by Rabbits.";
+         case "minecraft:redstone" -> "Mine Redstone Ore deep underground.";
+         case "minecraft:resin_clump" -> "Grows on logs next to Creaking Hearts in Pale Gardens when a Creaking is hurt.";
+         case "minecraft:rotten_flesh" -> "Dropped by Zombies.";
+         case "minecraft:salmon" -> "Catch it with a Fishing Rod or kill Salmon in rivers and cold oceans.";
+         case "minecraft:sculk" -> "Mine it in the Deep Dark, or let a Sculk Catalyst spread it.";
+         case "minecraft:sea_pickle" -> "Found on coral reefs in warm oceans.";
+         case "minecraft:shield" -> "Craft 6 Planks + 1 Iron Ingot.";
+         case "minecraft:snowball" -> "Dig Snow with a shovel.";
+         case "minecraft:soul_sand" -> "Mine it in Soul Sand Valleys and around Nether Fortresses.";
+         case "minecraft:soul_soil" -> "Mine it in Soul Sand Valleys.";
+         case "minecraft:spider_eye" -> "Dropped by Spiders and Witches.";
+         case "minecraft:string" -> "Dropped by Spiders; break Cobwebs with a sword.";
+         case "minecraft:sweet_berries" -> "Pick them from Sweet Berry Bushes in taiga biomes.";
+         case "minecraft:totem_of_undying" -> "Dropped by Evokers in Woodland Mansions and during Raids.";
+         case "minecraft:trident" -> "Sometimes dropped by Drowned that hold one.";
+         case "minecraft:wheat" -> "Grow Wheat Seeds on farmland and harvest them when fully grown.";
+         case "minecraft:white_wool" -> "Shear Sheep, or craft 4 String.";
+         case "minecraft:wither_skeleton_skull" -> "Sometimes dropped by Wither Skeletons in Nether Fortresses.";
+         default -> com.greekgods.mod.registry.ModIdols.isIdol(new net.minecraft.item.ItemStack(item))
+            ? "Bought from master-level villagers: every master sells a god idol."
+            : "Check the Monster Book for this mod's recipes and sources.";
       };
    }
 
@@ -95,7 +164,7 @@ public final class ModGuide {
             "Some machines and recipes must first be unlocked at the God Altar; the altar shows what it needs. "
                + "Recipes appear in the recipe book once you have one of their ingredients."),
          section("Machines",
-            "God Altar: 3 Stone Bricks on top, Stone Bricks + Diamond + Stone Bricks in the middle, 3 Obsidian on the bottom. Mine it with a pickaxe.",
+            "God Altar: 3 Stone Bricks on top, Stone Bricks + Gold Ingot + Stone Bricks in the middle, 3 Smooth Stone on the bottom. Mine it with a pickaxe.",
             "Alloy Forge: 8 Bricks around a Furnace. It has a 3x3 ingredient grid, a refining-agent slot, a fuel slot and an output slot.",
             "Blast Furnace: crafted from 5 Bronze Ingots, 1 Furnace and 3 Smooth Stone (Bronze replaces Iron).",
             "Stonecutter, Smithing Table and Fletching Table are the normal Minecraft blocks. The Fletching Table opens a 3x3 crafting grid.")
@@ -129,8 +198,8 @@ public final class ModGuide {
       chapters.add(new Chapter("Equipment", List.of(
          section("Equipment Recipes",
             "Copper, Bronze, Steel, Silver and Electrum each have a sword, pickaxe, axe, shovel, hoe, helmet, chestplate, leggings and boots, "
-               + "crafted in the normal shapes with the matching ingot. Fine Silver has armor only.",
-            "Repair gear on an Anvil with its matching ingot. Divine gear is repaired with its Divine Shard."),
+               + "crafted in the normal shapes with the matching ingot. Fine Silver has armor only: each piece also takes 1 Refined Diamond (shown in the recipe book) and is as strong as diamond armor.",
+            "Repair gear on an Anvil with its matching ingot; repairing with materials never costs XP. Divine gear is repaired with its Divine Shard."),
          section("Arrows",
             "Arrowheads: 3 matching ingots -> 4 arrowheads. Silver arrowheads use Fine Silver, Diamond arrowheads use Refined Diamonds.",
             "Arrows: 1 arrowhead + 1 Stick + 1 Feather in any arrangement -> 4 arrows. Use a crafting table or the Fletching Table."),
@@ -154,6 +223,50 @@ public final class ModGuide {
             "Spear of Athena: Stick (bottom left), Stick and Steel Ingot (middle), Steel Ingot and Refined Diamond (top right). "
                + "It reaches further, can be thrown, and takes trident enchantments.",
             "Both recipes must first be unlocked at the God Altar.")
+      )));
+      chapters.add(new Chapter("Divine Gear", List.of(
+         section("Divine Gear",
+            "Each god's Level 9 gives Divine Shards. At a Smithing Table, Ichor Forging Template + the base item + a Divine Shard makes that god's divine version.",
+            "Pieces give their bonus on their own. A full set of four armor pieces adds the set power, which needs that god's Level 9 to still be held.",
+            "Divine gear never breaks for good: at zero durability it is Broken until repaired with its Divine Shard."),
+         section("Hephaestus",
+            "Base: iron armor and iron tools.",
+            "Divine Sword: 9 damage; every hit sets the target on fire and deals 3 extra fire damage.",
+            "Divine Pickaxe: smelts what it mines, so ores drop ingots.",
+            "Full set: whoever hits you catches fire. With Forgeheart you also gain Fire Resistance when hit."),
+         section("Athena",
+            "Base: steel armor, Spear of Athena, Aegis.",
+            "Armor: each piece cuts projectile damage by 5%.",
+            "Full set, Last Stand: below 40% health you gain Resistance II and extra absorption hearts for 8 s (60 s cooldown).",
+            "Divine Spear: 11 damage, +1 reach, can be thrown and takes trident enchantments.",
+            "Divine Aegis: blocking takes 25% less damage (the Aegis 15%). Sworn to Athena, it slows the attackers it blocks."),
+         section("Demeter",
+            "Base: silver armor, silver hoe.",
+            "Armor: each piece slows hunger by 10%.",
+            "Full set, Verdant: Regeneration while standing on grass, farmland or moss in daylight, and nearby crops grow faster.",
+            "Divine Sickle: right-click a grown crop to harvest and replant a 3x3 area. Counts as Plunder III for crops."),
+         section("Hermes",
+            "Base: electrum armor.",
+            "Armor: each piece makes you 3% faster.",
+            "Full set, Talaria: no fall damage."),
+         section("Zeus",
+            "Base: bronze armor.",
+            "Armor: each piece has a 5% chance to shock whoever hits you.",
+            "Full set, Stormborn: lightning can't hurt you, and you are faster in thunderstorms."),
+         section("Dionysus",
+            "Base: golden armor.",
+            "Armor: each piece makes beneficial potions last 5% longer.",
+            "Full set, Maenad: you can't get Poison, Nausea or Hunger."),
+         section("Poseidon",
+            "Base: diamond armor, Trident.",
+            "Armor: each piece makes you swim faster.",
+            "Full set, Tideborn: Water Breathing and Dolphin's Grace while in water.",
+            "Divine Trident: 11 damage, +1 reach, takes trident enchantments and hits harder when thrown."),
+         section("Hades",
+            "Base: netherite armor, netherite sword.",
+            "Helm of Darkness: invisible while sneaking. Each piece cuts fire damage by 10%.",
+            "Full set, Lord of the Dead: undead stop hunting you.",
+            "Bident: 11 damage, +1 reach, takes trident enchantments and hits harder when thrown.")
       )));
       List<Section> enchanting = new ArrayList<>();
       enchanting.add(section("Enchanting",
@@ -225,7 +338,7 @@ public final class ModGuide {
             "The Buy list holds goods that villager always sells and never runs out of. Masons sell stone and concrete in bulk."),
          section("Idols",
             "Every god has an Idol. They can be placed as decorations.",
-            "Master villagers sometimes sell a random Idol for 32 Emeralds.")
+            "Every master villager sells a god Idol for 32 Emeralds. Each villager has its own god.")
       )));
       chapters.add(new Chapter("Gods", List.of(
          section("The God Altar",
@@ -235,14 +348,14 @@ public final class ModGuide {
          section("Vows",
             "Level 8 of a god makes their Vow available. Swear it in the altar's Vows panel. You can be sworn to only one god at a time.",
             "A vow grants extra hearts and that god's Vow Power, and lets you continue to Levels 9 and 10.",
-            "Changing your vow is allowed once per in-game day. Breaking a vow takes that god back to Level 7."),
+            "You can change your vow at any time. Breaking a vow takes that god back to Level 7."),
          section("Powers",
             "Powers you can use appear as buttons above your inventory, which also show their cooldowns.",
             "V uses your Vow Power. Click the small box inside a power's button to bind it to G. Every power can also get its own key in Controls.",
             "Vow Powers recharge once per Minecraft day."),
-         section("Seasons",
-            "Demeter's Cycle of Seasons moves the world to the next season, which lasts three days. The season shows at the top of the screen.",
-            "Spring: crops grow faster. Summer: crops give more. Autumn: crops drop more seeds. Winter: rain turns to snow, and hostile mobs near you are frozen and slowed.")
+         section("Winter",
+            "Demeter's Level 10 power, used while sworn to Demeter, brings Winter to the Overworld for 3 minutes. It shows at the top of the screen.",
+            "In Winter rain turns to snow, and mobs that touch you or that you hit are chilled and slowed. It never reaches the Nether or the End.")
       )));
       return List.copyOf(chapters);
    }

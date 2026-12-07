@@ -166,13 +166,8 @@ public final class HephaestusProgression {
             .xp(1000)
             .repeatXp(100)
             .flags("final_ascension:granted", "power:wrath_of_the_forge")
-            .onFirstComplete((player, data) -> {
-               if (GodProgression.firstEver(data, G, 10)) {
-                  GodProgression.giveItems(player, ModItems.NECTAR, 1);
-               }
-            })
+            .nectar()
             .describeReward("Wrath of the Forge power")
-            .describeReward("1 Nectar (first time only): drink it for +1 permanent heart")
             .describeReward("Large XP reward")
             .describePower(
                "Wrath of the Forge (passive, 8 s cooldown): when a single hit deals you more than 8 hearts, you erupt in flame, hitting nearby hostile mobs and your attacker for the same damage."

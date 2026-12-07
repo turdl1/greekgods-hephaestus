@@ -26,9 +26,9 @@ public final class AthenaEnchanting {
    public static final Map<RegistryKey<Enchantment>, Info> ALL = new LinkedHashMap<>();
 
    public static final RegistryKey<Enchantment> UNBREAKING = add("minecraft", "unbreaking", "Unbreaking", 1, "Anything with durability",
-      "Equipment can no longer be destroyed: at zero durability it becomes Broken (unusable) until repaired, and repairs cost no XP. Each time it would lose durability it has a chance to regain it instead.");
-   public static final RegistryKey<Enchantment> EFFICIENCY = add("minecraft", "efficiency", "Efficiency / Momentum", 1, "Tools",
-      "Mines faster. Breaking a block has a chance to trigger Momentum, a short burst of extra mining speed that refreshes but does not stack.");
+      "Equipment can no longer be destroyed: at zero durability it becomes Broken (unusable) until repaired. Each time it would lose durability it has a chance to regain it instead.");
+   public static final RegistryKey<Enchantment> EFFICIENCY = add("minecraft", "efficiency", "Momentum", 1, "Tools",
+      "Mines faster. Breaking a block sometimes starts a short burst of much faster mining (a chime plays). Bursts can't come back to back.");
    public static final RegistryKey<Enchantment> PROJECTILE_PROTECTION = add("minecraft", "projectile_protection", "Projectile Protection", 1, "Armor",
       "Reduces damage from projectiles. Only your highest level counts.");
    public static final RegistryKey<Enchantment> BLAST_PROTECTION = add("minecraft", "blast_protection", "Blast Protection", 1, "Armor",
@@ -37,8 +37,8 @@ public final class AthenaEnchanting {
       "Reduces damage taken from fire and lava, and shortens how long you keep burning.");
    public static final RegistryKey<Enchantment> CRITICAL_CHANCE = add("greekgods", "critical_chance", "Critical Chance", 2, "Swords, axes, spears",
       "Each hit has a chance to be a critical hit for triple damage.");
-   public static final RegistryKey<Enchantment> KNOCKBACK = add("minecraft", "knockback", "Knockback / Wall Slam", 2, "Swords, axes, spears, bows",
-      "Launched enemies that hit a wall take extra damage that ignores armor.");
+   public static final RegistryKey<Enchantment> KNOCKBACK = add("minecraft", "knockback", "Wall Slam", 2, "Swords, axes, spears, bows",
+      "Launches enemies, and ones that hit a wall take extra damage that ignores armor. The same enemy can only be slammed every few seconds.");
    public static final RegistryKey<Enchantment> SMITE = add("minecraft", "smite", "Smite", 2, "Swords, axes, spears",
       "Deals extra damage to undead and weakens their attacks for a few seconds.");
    public static final RegistryKey<Enchantment> SWEEPING_EDGE = add("minecraft", "sweeping_edge", "Sweeping Edge", 2, "Swords",
@@ -46,7 +46,7 @@ public final class AthenaEnchanting {
    public static final RegistryKey<Enchantment> BULWARK = add("greekgods", "bulwark", "Bulwark", 2, "Shields",
       "Reduces any damage that still gets through while you are actively blocking.");
    public static final RegistryKey<Enchantment> POWER = add("minecraft", "power", "Power / Perfect Shot", 3, "Bows",
-      "A tick sounds at the 1.5 second draw mark: release right on it for a Perfect Shot with a large damage bonus. Holding longer (up to 3 s) gives a stronger normal shot.");
+      "A tick sounds the moment the bow is fully drawn: release right after it for a Perfect Shot with a large damage bonus. Holding longer (up to 3 s) gives a stronger normal shot. Bows only.");
    public static final RegistryKey<Enchantment> SPLIT_SHOT = add("greekgods", "split_shot", "Split Shot", 3, "Bows, crossbows",
       "Fires extra arrows in a spread for the cost of one: 3 arrows at rank I, 5 at rank II. Only the middle arrow can be picked up.");
    public static final RegistryKey<Enchantment> PIERCING = add("minecraft", "piercing", "Piercing", 3, "Crossbows",

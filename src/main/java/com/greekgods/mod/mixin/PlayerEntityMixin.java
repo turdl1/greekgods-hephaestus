@@ -39,11 +39,20 @@ public abstract class PlayerEntityMixin {
    @Unique
    private Entity greekgods$attackTarget;
 
-   /** Hades' Ferryman's Toll: no experience orbs on death (half the levels are kept instead). */
+   /**
+    * Hades' Ferryman's Toll: half your levels are kept (see HadesPowers); the half you lose still drops orbs the way
+    * vanilla would for that many levels (7 per level, at most 100 points). The rest of the experience is gone.
+    */
    @Inject(method = "getExperienceToDrop", at = @At("HEAD"), cancellable = true)
    private void greekgods$ferryman(net.minecraft.server.world.ServerWorld world, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
       if ((Object)this instanceof ServerPlayerEntity player && com.greekgods.mod.powers.HadesPowers.keepsXp(player)) {
-         cir.setReturnValue(0);
+         PlayerEntity self = (PlayerEntity)(Object)this;
+         if (self.isSpectator() || world.getGameRules().getBoolean(net.minecraft.world.GameRules.KEEP_INVENTORY)) {
+            return;
+         }
+
+         int lost = self.experienceLevel - self.experienceLevel / 2;
+         cir.setReturnValue(Math.min(100, lost * 7));
       }
    }
 

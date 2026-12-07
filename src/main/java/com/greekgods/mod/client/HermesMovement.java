@@ -9,15 +9,28 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
-/** Client-side movement: double jumps (Hermes and Riptide boots), Wall Run, Air Dash and Quickstep. */
+/**
+ * Client-side movement: double jumps (Riptide boots first, then Hermes), Wall Run, Air Dash and Quickstep.
+ * <p>
+ * A mid-air jump only fires on a fresh press of the jump key after it has been let go in the air, so the press that
+ * leaves the ground can never trigger it.
+ */
 public final class HermesMovement {
+   /** Horizontal speed while wall running (sprinting on the ground is about 0.28). */
+   private static final double WALL_RUN_SPEED = 0.42;
+   private static final int WALL_RUN_MAX_TICKS = 50;
+
    private static boolean jumpWasDown;
    private static boolean sprintWasDown;
-   private static boolean doubleJumpReady;
+   /** Set once the jump key has been released while airborne; a press after that is a mid-air jump. */
+   private static boolean jumpArmed;
+   private static boolean riptideJumpReady;
+   private static boolean hermesJumpReady;
    private static boolean airDashReady;
    private static int wallRunTicks;
    private static boolean wallRunning;
    private static double lastSpeed;
+   private static boolean lastSprinting;
    private static Vec3d lastInput = Vec3d.ZERO;
    private static int quickstepCooldown;
 
@@ -40,25 +53,40 @@ public final class HermesMovement {
       }
 
       if (grounded) {
-         doubleJumpReady = true;
+         riptideJumpReady = true;
+         hermesJumpReady = true;
          airDashReady = true;
+         jumpArmed = false;
          wallRunTicks = 0;
          wallRunning = false;
       } else if (free) {
-         if (ascended && wallRun(player, client, jumpDown && !jumpWasDown)) {
+         if (!jumpDown) {
+            jumpArmed = true;
+         }
+
+         boolean freshPress = jumpDown && !jumpWasDown && jumpArmed;
+         if (ascended && wallRun(player, client, freshPress)) {
+            if (freshPress) {
+               jumpArmed = false;
+            }
+
             jumpWasDown = jumpDown;
             sprintWasDown = sprintDown;
+            lastSprinting = player.isSprinting();
             return;
          }
 
-         if (jumpDown && !jumpWasDown && doubleJumpReady) {
-            if (EnchantmentEffects.canDoubleJump(player)) {
-               doubleJumpReady = false;
+         if (freshPress) {
+            // Riptide boots fire first; Hermes' double jump is a separate, further jump.
+            if (riptideJumpReady && EnchantmentEffects.canDoubleJump(player)) {
+               riptideJumpReady = false;
+               jumpArmed = false;
                player.setVelocity(player.getVelocity().x, EnchantmentEffects.doubleJumpVelocity(player), player.getVelocity().z);
                player.fallDistance = 0.0F;
                ClientPlayNetworking.send(new ModNetworking.DoubleJumpPayload(0));
-            } else if (ClientGodData.has(Powers.DOUBLE_JUMP)) {
-               doubleJumpReady = false;
+            } else if (hermesJumpReady && ClientGodData.has(Powers.DOUBLE_JUMP)) {
+               hermesJumpReady = false;
+               jumpArmed = false;
                Vec3d v = player.getVelocity();
                player.setVelocity(v.x * 1.1, 0.5, v.z * 1.1);
                player.fallDistance = 0.0F;
@@ -91,6 +119,7 @@ public final class HermesMovement {
 
       lastInput = input;
       lastSpeed = player.getVelocity().horizontalLength();
+      lastSprinting = player.isSprinting();
       jumpWasDown = jumpDown;
       sprintWasDown = sprintDown;
    }
@@ -99,16 +128,20 @@ public final class HermesMovement {
    private static boolean wallRun(ClientPlayerEntity player, MinecraftClient client, boolean jumpPressed) {
       Vec3d wall = wallNormal(player);
       boolean forward = client.options.forwardKey.isPressed();
-      if (wall == null || !forward) {
-         if (wallRunning) {
-            wallRunning = false;
-         }
-
+      Vec3d look = player.getRotationVector();
+      Vec3d flatLook = new Vec3d(look.x, 0.0, look.z);
+      flatLook = flatLook.lengthSquared() < 1.0E-4 ? Vec3d.ZERO : flatLook.normalize();
+      // Looking away from the wall (more than about 45 degrees off it) lets go.
+      boolean lookingAway = wall != null && flatLook.dotProduct(wall) > 0.7;
+      if (wall == null || !forward || lookingAway) {
+         wallRunning = false;
          return false;
       }
 
       if (!wallRunning) {
-         if (lastSpeed < 0.2 || wallRunTicks >= 40) {
+         // A sprint (or any real run-up) is enough to start.
+         boolean runUp = lastSprinting || player.isSprinting() || lastSpeed > 0.12;
+         if (!runUp || wallRunTicks >= WALL_RUN_MAX_TICKS) {
             return false;
          }
 
@@ -120,34 +153,34 @@ public final class HermesMovement {
       if (jumpPressed) {
          // Kick off the wall.
          wallRunning = false;
-         doubleJumpReady = true;
-         Vec3d look = player.getRotationVector();
-         player.setVelocity(wall.x * 0.45 + look.x * 0.3, 0.5, wall.z * 0.45 + look.z * 0.3);
+         hermesJumpReady = true;
+         riptideJumpReady = true;
+         player.setVelocity(wall.x * 0.45 + look.x * 0.35, 0.55, wall.z * 0.45 + look.z * 0.35);
          return true;
       }
 
-      if (wallRunTicks > 40) {
+      if (wallRunTicks > WALL_RUN_MAX_TICKS) {
          wallRunning = false;
          return false;
       }
 
-      Vec3d look = player.getRotationVector();
       Vec3d along = new Vec3d(-wall.z, 0.0, wall.x);
-      if (along.dotProduct(look) < 0.0) {
+      if (along.dotProduct(flatLook) < 0.0) {
          along = along.multiply(-1.0);
       }
 
-      double speed = Math.max(0.22, Math.min(lastSpeed, 0.4));
       double fall = Math.min(player.getVelocity().y, 0.0);
-      player.setVelocity(along.x * speed - wall.x * 0.05, Math.max(fall, -0.08), along.z * speed - wall.z * 0.05);
+      double lift = wallRunTicks < 6 ? 0.08 : Math.max(fall, -0.06);
+      player.setVelocity(along.x * WALL_RUN_SPEED - wall.x * 0.05, lift, along.z * WALL_RUN_SPEED - wall.z * 0.05);
+      player.setSprinting(true);
       player.fallDistance = 0.0F;
-      lastSpeed = speed;
+      lastSpeed = WALL_RUN_SPEED;
       return true;
    }
 
    /** The direction pointing away from a wall the player is touching, or null. */
    private static Vec3d wallNormal(ClientPlayerEntity player) {
-      double reach = 0.08;
+      double reach = 0.1;
       if (!player.getWorld().isSpaceEmpty(player, player.getBoundingBox().offset(reach, 0.0, 0.0))) {
          return new Vec3d(-1.0, 0.0, 0.0);
       }

@@ -12,7 +12,7 @@ import net.minecraft.util.Formatting;
 /**
  * Vow rules: a god's Level 8 makes its vow available; the player must then take it in the altar's Vows panel.
  * Only one vow can be active. Switching resets the previous god to Level 7 (losing every Level 8-10 power and the
- * vow hearts), and vows can be changed once per in-game day.
+ * vow hearts). There is no waiting time between vow changes: redoing the levels is the price.
  */
 public final class VowSystem {
    public static final long CHANGE_COOLDOWN_TICKS = 24000L;
@@ -35,12 +35,6 @@ public final class VowSystem {
          return "Complete " + god.displayName + " Level " + GodProgression.VOW_LEVEL + " to make this vow available.";
       }
 
-      long now = player.getServerWorld().getTime();
-      if (data.activeVow != null && now < data.vowChangeAllowedAt && !com.greekgods.mod.util.DebugTotem.isHolding(player)) {
-         long seconds = (data.vowChangeAllowedAt - now) / 20L;
-         return "You can change vows again in " + seconds / 60L + "m " + seconds % 60L + "s.";
-      }
-
       God previous = data.activeVow;
       if (previous != null) {
          resetAfterVowLevel(data, previous);
@@ -52,7 +46,7 @@ public final class VowSystem {
       }
 
       data.activeVow = god;
-      data.vowChangeAllowedAt = now + CHANGE_COOLDOWN_TICKS;
+      data.vowChangeAllowedAt = 0L;
       BlessingRewardSystem.syncHealthModifiers(player, data);
       com.greekgods.mod.powers.GodPassives.sync(player, data);
       PlayerProgressionSync.markDirty(player);

@@ -61,7 +61,7 @@ public final class DemeterProgression {
             .flags(TWINS_FLAG)
             .describeReward("Animals you breed may have twins")
             .describePower("Husbandry (passive): animals you breed have a 30% chance to produce a second baby.")
-            .build()
+            .repeatGift(Items.BREAD, 8, "Bread").repeatGift(Items.BONE_MEAL, 16, "Bone Meal").build()
       );
       GodProgression.add(
          BlessingEntry.builder(G, 4, "bakers_gift", "Baker's Gift")
@@ -95,7 +95,7 @@ public final class DemeterProgression {
       );
       GodProgression.add(BlessingEntry.builder(G, 6, "harvest_blessing", "Harvest Blessing")
          .require(Items.BREAD, 32).require(Items.HAY_BLOCK, 16).require(ModFoods.FABRIC, 16).require(Items.EMERALD, 48).require(ModItems.MONSTER_ESSENCE, 20)
-         .standardXp().power(Powers.HARVEST_BLESSING).build());
+         .standardXp().power(Powers.HARVEST_BLESSING).repeatGift(Items.GOLDEN_CARROT, 8, "Golden Carrots").build());
       GodProgression.add(
          BlessingEntry.builder(G, 7, "golden_orchard", "Golden Orchard")
             .require(Items.GOLDEN_APPLE, 16)
@@ -107,11 +107,11 @@ public final class DemeterProgression {
             .repeatXp(45)
             .flags(ORCHARD_FLAG)
             .onFirstComplete((player, data) -> GodProgression.giveItems(player, DemeterBlocks.GOLDEN_APPLE_SAPLING_ITEM, 2))
-            .describeReward("2 Golden Apple Saplings + the sapling recipe")
+            .describeReward("2 Golden Apple Saplings")
             .describePower(
                "Golden Apple Saplings grow into trees whose leaves drop Golden Apples, the way oak leaves drop apples. Ripe leaves can also be picked by hand. More saplings: Oak Sapling + 4 Gold Blocks + 4 Golden Apples."
             )
-            .build()
+            .repeatGift(Items.GOLDEN_APPLE, 1, "Golden Apple").build()
       );
       GodProgression.add(BlessingEntry.builder(G, 8, "demeter_vow", "Demeter's Vow")
          .require(Items.SNOWBALL, 32).require(Items.PACKED_ICE, 16).require(ModFoods.FABRIC, 32).require(Items.EMERALD, 64).require(ModItems.MONSTER_ESSENCE, 24).require(ModItems.ICHOR, 4)

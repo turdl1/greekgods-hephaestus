@@ -42,7 +42,7 @@ public final class HadesPowers {
          if (entity instanceof ServerPlayerEntity player) {
             GodPlayerData data = PlayerProgressionSync.get(player);
             long now = player.getServerWorld().getTime();
-            if (Powers.has(data, Powers.DEATHS_BARGAIN) && !data.onCooldown(Powers.DEATHS_BARGAIN.id(), now)) {
+            if (Powers.has(data, Powers.DEATHS_BARGAIN) && (!data.onCooldown(Powers.DEATHS_BARGAIN.id(), now) || com.greekgods.mod.util.DebugTotem.isHolding(player))) {
                data.startCooldown(Powers.DEATHS_BARGAIN.id(), now, Powers.DEATHS_BARGAIN.cooldownTicks());
                player.setHealth(player.getMaxHealth() / 2.0F);
                ServerWorld world = player.getServerWorld();
@@ -56,9 +56,10 @@ public final class HadesPowers {
 
          return true;
       });
-      // Ferryman's Toll: keep half your experience levels (none are dropped).
+      // Ferryman's Toll: keep half your experience levels (the lost half drops orbs, see PlayerEntityMixin).
       ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
-         if (!alive && PlayerProgressionSync.get(newPlayer).hasFlag("hades:ferryman")) {
+         if (!alive && PlayerProgressionSync.get(newPlayer).hasFlag("hades:ferryman")
+            && !newPlayer.getServerWorld().getGameRules().getBoolean(net.minecraft.world.GameRules.KEEP_INVENTORY)) {
             newPlayer.setExperienceLevel(oldPlayer.experienceLevel / 2);
          }
       });

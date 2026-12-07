@@ -79,9 +79,15 @@ public final class ActivePowers {
          return;
       }
 
+      if (power == Powers.CYCLE_OF_SEASONS && !Seasons.sworn(data)) {
+         fail(player, power.name() + " needs " + power.god().displayName + "'s vow.");
+         return;
+      }
+
       ServerWorld world = player.getServerWorld();
       long now = world.getTime();
-      if (data.onCooldown(power.id(), now)) {
+      // The debug totem skips every cooldown.
+      if (data.onCooldown(power.id(), now) && !com.greekgods.mod.util.DebugTotem.isHolding(player)) {
          fail(player, power.name() + " is recharging (" + Powers.formatTicks(data.readyAt(power.id()) - now) + ").");
          return;
       }

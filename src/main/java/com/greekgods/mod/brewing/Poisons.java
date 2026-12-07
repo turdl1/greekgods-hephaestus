@@ -48,6 +48,8 @@ public final class Poisons {
    public static final RegistryEntry<Potion> WITHERING_POISON = register("withering_poison", new StatusEffectInstance(StatusEffects.WITHER, 160, 0));
    public static final List<RegistryEntry<Potion>> ALL = List.of(STYX_WATER, FIRE_POISON, VENOM, CRIPPLING_POISON, ENFEEBLING_POISON, WITHERING_POISON);
    public static final int BASE_CHARGES = 12;
+   /** Projectiles fired from a coated weapon and the poison they carry. */
+   private static final java.util.Map<net.minecraft.entity.Entity, RegistryEntry<Potion>> COATED_PROJECTILES = new java.util.WeakHashMap<>();
 
    /** A weapon's coating: which poison and how many hits are left. */
    public record Coating(RegistryEntry<Potion> potion, int charges) {
@@ -83,8 +85,17 @@ public final class Poisons {
          builder.registerPotionRecipe(STYX_WATER, Items.WITHER_ROSE, WITHERING_POISON);
       });
       ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
-         if (!blocked && source.getAttacker() instanceof ServerPlayerEntity player && source.getSource() == player && entity != player) {
+         if (blocked || !(source.getAttacker() instanceof ServerPlayerEntity player) || entity == player) {
+            return;
+         }
+
+         if (source.getSource() == player) {
             strike(player, player.getMainHandStack(), entity);
+         } else if (source.getSource() != null) {
+            RegistryEntry<Potion> arrowPoison = COATED_PROJECTILES.get(source.getSource());
+            if (arrowPoison != null) {
+               applyPoison(player, arrowPoison, entity);
+            }
          }
       });
    }
@@ -106,7 +117,20 @@ public final class Poisons {
    }
 
    public static boolean isWeapon(ItemStack stack) {
-      return !stack.isEmpty() && (stack.isIn(ItemTags.WEAPON_ENCHANTABLE) || stack.isIn(ItemTags.AXES) || stack.isIn(ItemTags.SWORDS));
+      return !stack.isEmpty() && (stack.isIn(ItemTags.WEAPON_ENCHANTABLE) || stack.isIn(ItemTags.AXES) || stack.isIn(ItemTags.SWORDS)
+         || stack.isIn(ItemTags.BOW_ENCHANTABLE) || stack.isIn(ItemTags.CROSSBOW_ENCHANTABLE) || stack.isIn(ItemTags.TRIDENT_ENCHANTABLE)
+         || stack.getItem() instanceof net.minecraft.item.RangedWeaponItem || stack.getItem() instanceof com.greekgods.mod.athena.AthenaSpearItem);
+   }
+
+   /** Arrows fired from a coated bow or crossbow carry the poison (each arrow uses one charge). */
+   public static void onShoot(net.minecraft.entity.LivingEntity shooter, ItemStack weapon, net.minecraft.entity.Entity projectile) {
+      Coating coating = weapon.get(COATING);
+      if (coating == null || shooter.getWorld().isClient) {
+         return;
+      }
+
+      COATED_PROJECTILES.put(projectile, coating.potion());
+      useCharge(shooter, weapon, coating);
    }
 
    /** Coats {@code weapon} with the poison in {@code poison}; returns true on success (the poison is used up). */
@@ -160,14 +184,21 @@ public final class Poisons {
          return;
       }
 
-      for (StatusEffectInstance effect : coating.potion().value().getEffects()) {
+      applyPoison(player, coating.potion(), target);
+      useCharge(player, weapon, coating);
+   }
+
+   private static void applyPoison(ServerPlayerEntity player, RegistryEntry<Potion> potion, LivingEntity target) {
+      for (StatusEffectInstance effect : potion.value().getEffects()) {
          target.addStatusEffect(new StatusEffectInstance(effect.getEffectType(), Math.max(20, effect.getDuration() / 2), effect.getAmplifier()), player);
       }
+   }
 
+   private static void useCharge(net.minecraft.entity.LivingEntity holder, ItemStack weapon, Coating coating) {
       int left = coating.charges() - 1;
       if (left <= 0) {
          weapon.remove(COATING);
-         player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.3F, 1.8F);
+         holder.getWorld().playSound(null, holder.getBlockPos(), SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.3F, 1.8F);
       } else {
          weapon.set(COATING, new Coating(coating.potion(), left));
       }

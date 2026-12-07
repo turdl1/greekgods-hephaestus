@@ -47,6 +47,8 @@ public final class BlessingEntry {
       return this.god.id + ":" + this.level;
    }
 
+   public static final String NECTAR_TEXT = "1 Nectar every time: drink it for +1 permanent heart (up to " + BlessingRewardSystem.MAX_NECTAR + ")";
+
    public static final class Builder {
       private final God god;
       private final int level;
@@ -59,6 +61,7 @@ public final class BlessingEntry {
       private BiConsumer<ServerPlayerEntity, GodPlayerData> onRepeat = (player, data) -> {};
       private final List<String> rewardDescriptionLines = new ArrayList<>();
       private final List<String> powerDescriptionLines = new ArrayList<>();
+      private final List<String> repeatGifts = new ArrayList<>();
 
       private Builder(God god, int level, String id, String displayName) {
          this.god = god;
@@ -170,17 +173,24 @@ public final class BlessingEntry {
             .describePower(recipeText);
       }
 
-      /** Level 10: one Nectar the first time ever. */
+      /** Level 10: one Nectar every time it is completed (so a lost one can be earned again). */
       public Builder nectar() {
-         God god = this.god;
-         return this.onFirstComplete((player, data) -> {
-            if (GodProgression.firstEver(data, god, 10)) {
-               GodProgression.giveItems(player, com.greekgods.mod.registry.ModItems.NECTAR, 1);
-            }
-         }).describeReward("1 Nectar (first time only): drink it for +1 permanent heart");
+         return this.onFirstComplete((player, data) -> GodProgression.giveItems(player, com.greekgods.mod.registry.ModItems.NECTAR, 1))
+            .onRepeat((player, data) -> GodProgression.giveItems(player, com.greekgods.mod.registry.ModItems.NECTAR, 1))
+            .describeReward(NECTAR_TEXT);
+      }
+
+      /** Items handed out every time this level is repeated (listed together in one "Repeat reward" line). */
+      public Builder repeatGift(Item item, int count, String name) {
+         this.repeatGifts.add(count + " " + name);
+         return this.onRepeat((player, data) -> GodProgression.giveItems(player, item, count));
       }
 
       public BlessingEntry build() {
+         if (!this.repeatGifts.isEmpty()) {
+            this.describeReward("Repeat reward: " + String.join(", ", this.repeatGifts) + ", XP");
+         }
+
          return new BlessingEntry(this);
       }
    }

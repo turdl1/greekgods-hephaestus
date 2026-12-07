@@ -43,7 +43,7 @@ public final class AthenaPowers {
       }
 
       long now = world.getTime();
-      if (data.onCooldown("last_stand", now)) {
+      if (data.onCooldown("last_stand", now) && !com.greekgods.mod.util.DebugTotem.isHolding(player)) {
          return;
       }
 

@@ -50,8 +50,17 @@ public final class EnchantmentEffects {
    private static final float[] PROTECTION_TABLE = {0.0F, 0.2F, 0.35F, 0.5F, 0.65F, 0.75F};
    private static final float[] LOYALTY_BONUS = {0.0F, 0.15F, 0.3F, 0.5F};
    private static final float[] DEFLECT_CHANCE = {0.0F, 0.15F, 0.25F, 0.35F};
-   public static final int PERFECT_SHOT_TICK = 30;
-   public static final int PERFECT_SHOT_WINDOW = 3;
+   /** The tick sounds when the bow is fully drawn; releasing within the window after it is a Perfect Shot. */
+   public static final int PERFECT_SHOT_TICK = 20;
+   public static final int PERFECT_SHOT_WINDOW = 6;
+   /** Wall Slam can hit the same mob only once per this many ticks. */
+   private static final long WALL_SLAM_COOLDOWN = 60L;
+   /** Momentum: how long a burst lasts and the hidden wait before it can trigger again. */
+   private static final int MOMENTUM_TICKS = 100;
+   private static final long MOMENTUM_COOLDOWN = 600L;
+   private static final Identifier MOMENTUM_ID = Identifier.of("greekgods", "momentum_burst");
+   private static final Map<UUID, long[]> MOMENTUM = new HashMap<>(); // [burst ends at, can trigger again at]
+   private static final Map<UUID, Long> WALL_SLAM_READY = new HashMap<>();
    public static final int MAX_DRAW_TICKS = 60;
    private static final Map<UUID, WallSlam> WALL_SLAMS = new HashMap<>();
    private static final Map<UUID, Heat> HEAT = new HashMap<>();
@@ -111,7 +120,7 @@ public final class EnchantmentEffects {
          return amount;
       }
 
-      float chance = level(weapon, AthenaEnchanting.CRITICAL_CHANCE) * 0.05F;
+      float chance = Math.min(3, level(weapon, AthenaEnchanting.CRITICAL_CHANCE)) * 0.05F;
       if (isMaterial(weapon, MaterialSystem.Material.STEEL)) {
          chance += 0.10F;
       }
@@ -161,12 +170,12 @@ public final class EnchantmentEffects {
    // Sweeping Edge: radius and extra-target cap
 
    public static double sweepRadiusMultiplier(PlayerEntity player) {
-      int level = level(player.getMainHandStack(), AthenaEnchanting.SWEEPING_EDGE);
+      int level = Math.min(3, level(player.getMainHandStack(), AthenaEnchanting.SWEEPING_EDGE));
       return 1.0 + 0.1 * level;
    }
 
    public static <T extends LivingEntity> List<T> limitSweepTargets(PlayerEntity player, Entity target, List<T> candidates) {
-      int level = level(player.getMainHandStack(), AthenaEnchanting.SWEEPING_EDGE);
+      int level = Math.min(3, level(player.getMainHandStack(), AthenaEnchanting.SWEEPING_EDGE));
       if (level <= 0) {
          return candidates;
       }
@@ -220,22 +229,22 @@ public final class EnchantmentEffects {
 
       float reduction = 0.0F;
       if (source.isIn(DamageTypeTags.IS_PROJECTILE)) {
-         reduction += PROTECTION_TABLE[Math.min(5, highestArmorLevel(victim, AthenaEnchanting.PROJECTILE_PROTECTION))];
+         reduction += PROTECTION_TABLE[Math.min(4, highestArmorLevel(victim, AthenaEnchanting.PROJECTILE_PROTECTION))];
          reduction += 0.05F * RepairableArmorItem.countPieces(victim, MaterialSystem.ATHENA_DIVINE_ARMOR);
       }
 
       if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
-         reduction += PROTECTION_TABLE[Math.min(5, highestArmorLevel(victim, AthenaEnchanting.BLAST_PROTECTION))];
+         reduction += PROTECTION_TABLE[Math.min(4, highestArmorLevel(victim, AthenaEnchanting.BLAST_PROTECTION))];
       }
 
       if (source.isIn(DamageTypeTags.IS_FIRE)) {
-         reduction += PROTECTION_TABLE[Math.min(5, highestArmorLevel(victim, AthenaEnchanting.FIRE_PROTECTION))];
+         reduction += PROTECTION_TABLE[Math.min(4, highestArmorLevel(victim, AthenaEnchanting.FIRE_PROTECTION))];
          reduction += 0.1F * RepairableArmorItem.countPieces(victim, MaterialSystem.HADES_DIVINE_ARMOR);
       }
 
       if (victim.isBlocking()) {
          ItemStack shield = victim.getActiveItem();
-         reduction += 0.1F * level(shield, AthenaEnchanting.BULWARK);
+         reduction += 0.1F * Math.min(3, level(shield, AthenaEnchanting.BULWARK));
          if (shield.getItem() instanceof AegisItem aegis) {
             reduction += aegis.builtInBulwark;
          }
@@ -305,11 +314,12 @@ public final class EnchantmentEffects {
       }
 
       float multiplier = 1.0F + 0.1F * power;
-      if (Math.abs(drawTicks - PERFECT_SHOT_TICK) <= PERFECT_SHOT_WINDOW) {
+      if (drawTicks >= PERFECT_SHOT_TICK && drawTicks <= PERFECT_SHOT_TICK + PERFECT_SHOT_WINDOW) {
          multiplier += 0.25F + 0.25F * power;
          perfectOut[0] = true;
-      } else if (drawTicks > PERFECT_SHOT_TICK) {
-         multiplier += 0.25F * Math.min(1.0F, (drawTicks - PERFECT_SHOT_TICK) / (float)(MAX_DRAW_TICKS - PERFECT_SHOT_TICK));
+      } else if (drawTicks > PERFECT_SHOT_TICK + PERFECT_SHOT_WINDOW) {
+         int start = PERFECT_SHOT_TICK + PERFECT_SHOT_WINDOW;
+         multiplier += 0.25F * Math.min(1.0F, (drawTicks - start) / (float)(MAX_DRAW_TICKS - start));
       }
 
       return multiplier;
@@ -362,7 +372,7 @@ public final class EnchantmentEffects {
             if (!weapon.isEmpty() && !ItemBreakage.isBroken(weapon)) {
                int knockback = level(weapon, AthenaEnchanting.KNOCKBACK);
                if (knockback > 0 && entity.isAlive()) {
-                  WALL_SLAMS.put(entity.getUuid(), new WallSlam(world, player.getUuid(), Math.min(5, knockback), world.getTime() + 15L));
+                  WALL_SLAMS.put(entity.getUuid(), new WallSlam(world, player.getUuid(), Math.min(3, knockback), world.getTime() + 15L));
                }
 
                afterburn(player, world, entity, level(weapon, AthenaEnchanting.AFTERBURN));
@@ -371,17 +381,22 @@ public final class EnchantmentEffects {
             if (source.getSource() == player && player.hasStatusEffect(ModEffects.FORGEHEART)) {
                entity.setOnFireFor(4.0F);
             }
+
+            // Demeter's Winter: what you hit is chilled.
+            if (source.getSource() == player && Seasons.chills(player)) {
+               Seasons.chill(world, entity);
+            }
          }
       });
       PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
-         int efficiency = level(player.getMainHandStack(), AthenaEnchanting.EFFICIENCY);
-         if (efficiency > 0 && !world.isClient && player.getRandom().nextFloat() < 0.05F * efficiency) {
-            player.addStatusEffect(new StatusEffectInstance(ModEffects.MOMENTUM, 40, 0, false, false, true));
+         if (player instanceof ServerPlayerEntity serverPlayer) {
+            momentum(serverPlayer, level(player.getMainHandStack(), AthenaEnchanting.EFFICIENCY));
          }
       });
       ServerTickEvents.END_SERVER_TICK.register(server -> {
          tickWallSlams();
          for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            tickMomentum(player);
             if (player.isUsingItem() && player.getActiveItem().getItem() instanceof BowItem
                && level(player.getActiveItem(), AthenaEnchanting.POWER) > 0 && player.getItemUseTime() == PERFECT_SHOT_TICK) {
                player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.7F, 2.0F);
@@ -403,15 +418,69 @@ public final class EnchantmentEffects {
 
          if (living.horizontalCollision) {
             iterator.remove();
+            long now = slam.world.getTime();
+            Long ready = WALL_SLAM_READY.get(living.getUuid());
+            if (ready != null && now < ready) {
+               continue; // hidden cooldown: pinning a mob against a wall can't chain slams
+            }
+
+            WALL_SLAM_READY.put(living.getUuid(), now + WALL_SLAM_COOLDOWN);
+            if (WALL_SLAM_READY.size() > 256) {
+               WALL_SLAM_READY.values().removeIf(time -> time < now);
+            }
+
             Entity attacker = slam.world.getEntity(slam.attacker);
             RegistryEntry<DamageType> type = slam.world.getRegistryManager().getOrThrow(RegistryKeys.DAMAGE_TYPE).getOrThrow(WALL_SLAM);
-            float damage = 4.0F + 4.0F * slam.level; // 4, 6, 8, 10, 12 hearts
+            float damage = 2.0F + 2.0F * slam.level; // 2, 3, 4 hearts
             living.timeUntilRegen = 0;
             living.damage(slam.world, new DamageSource(type, attacker), damage);
             slam.world.spawnParticles(ParticleTypes.EXPLOSION, living.getX(), living.getBodyY(0.5), living.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             slam.world.playSound(null, living.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 0.5F, 1.6F);
             slam.world.playSound(null, living.getBlockPos(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.6F, 0.6F);
          }
+      }
+   }
+
+   /**
+    * Momentum (the Efficiency rework): breaking a block may start a burst of much faster mining (up to three times as
+    * fast at rank V). There is a hidden wait between bursts, and a sound plays when one starts. No status effect.
+    */
+   private static void momentum(ServerPlayerEntity player, int level) {
+      if (level <= 0) {
+         return;
+      }
+
+      long now = player.getServerWorld().getTime();
+      long[] state = MOMENTUM.get(player.getUuid());
+      if (state != null && now < state[1] || player.getRandom().nextFloat() >= 0.05F * level) {
+         return;
+      }
+
+      MOMENTUM.put(player.getUuid(), new long[]{now + MOMENTUM_TICKS, now + MOMENTUM_TICKS + MOMENTUM_COOLDOWN});
+      var speed = player.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.BLOCK_BREAK_SPEED);
+      if (speed != null) {
+         speed.removeModifier(MOMENTUM_ID);
+         speed.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(
+            MOMENTUM_ID, 0.4 * Math.min(5, level), net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      }
+
+      player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.9F, 1.6F);
+      player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.5F, 2.0F);
+   }
+
+   private static void tickMomentum(ServerPlayerEntity player) {
+      long[] state = MOMENTUM.get(player.getUuid());
+      if (state == null || player.getServerWorld().getTime() < state[0]) {
+         return;
+      }
+
+      var speed = player.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.BLOCK_BREAK_SPEED);
+      if (speed != null && speed.hasModifier(MOMENTUM_ID)) {
+         speed.removeModifier(MOMENTUM_ID);
+      }
+
+      if (player.getServerWorld().getTime() >= state[1]) {
+         MOMENTUM.remove(player.getUuid());
       }
    }
 
@@ -433,7 +502,7 @@ public final class EnchantmentEffects {
       if (value >= threshold) {
          value = 0;
          target.timeUntilRegen = 0;
-         target.damage(world, player.getDamageSources().inFire(), 4.0F + 2.0F * level);
+         target.damage(world, player.getDamageSources().inFire(), 3.0F + 1.5F * level);
          world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5), target.getZ(), 40, 0.4, 0.6, 0.4, 0.08);
          world.playSound(null, target.getBlockPos(), SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.8F, 1.3F);
       } else {

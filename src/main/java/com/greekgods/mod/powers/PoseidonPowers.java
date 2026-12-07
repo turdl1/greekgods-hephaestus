@@ -139,7 +139,7 @@ public final class PoseidonPowers {
    // ---------------------------------------------------------------- Deep Domain
 
    public static boolean inDomain(ServerPlayerEntity player) {
-      if (player.isSubmergedInWater()) {
+      if (player.isTouchingWater()) {
          return true;
       }
 
@@ -175,14 +175,8 @@ public final class PoseidonPowers {
          tracker.blue = Math.min(tracker.blue + added, player.getAbsorptionAmount());
       }
 
-      boolean inDomain = inDomain(player);
-      if (inDomain && !tracker.wasInDomain && now >= tracker.domainReadyAt) {
-         tracker.domainReadyAt = now + 600L;
-         addAbsorption(player, 2.0F);
-      }
-
+      // (The domain heart is a max-health bonus now, see GodPassives.)
       tracker.wasInWater = inWater;
-      tracker.wasInDomain = inDomain;
       tracker.blue = Math.min(tracker.blue, player.getAbsorptionAmount());
       if (blueHearts(player) != blueBefore) {
          ModNetworking.sync(player, data);

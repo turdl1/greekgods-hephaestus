@@ -38,6 +38,7 @@
   ],
   "client": [
     "client.ArrowEntityRendererMixin",
+    "client.ClientPlayerEntityMixin",
     "client.ArrowEntityRenderStateMixin",
     "client.HeldItemRendererMixin",
     "client.MinecraftClientMixin",

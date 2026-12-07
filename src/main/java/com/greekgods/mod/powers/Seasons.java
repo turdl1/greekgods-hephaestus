@@ -32,7 +32,8 @@ public final class Seasons {
    public static final int WINTER = 3;
    public static final String[] NAMES = {"Spring", "Summer", "Autumn", "Winter"};
    public static final Formatting[] COLORS = {Formatting.GREEN, Formatting.YELLOW, Formatting.GOLD, Formatting.AQUA};
-   public static final long LENGTH = 3L * Powers.DAY;
+   /** Demeter's Winter lasts three minutes. */
+   public static final long LENGTH = 3L * 60L * 20L;
    private static final String STATE_ID = "greekgods_seasons";
    /** The season the biome mixins should use on this side. */
    public static volatile int ACTIVE = NONE;
@@ -45,7 +46,8 @@ public final class Seasons {
       ServerTickEvents.END_SERVER_TICK.register(server -> {
          State state = state(server);
          ServerWorld overworld = server.getOverworld();
-         if (state.season != NONE && overworld.getTime() >= state.endsAt) {
+         // Only Winter remains (1.2 worlds may still be in another season, or in a three-day Winter).
+         if (state.season != NONE && (overworld.getTime() >= state.endsAt || state.season != WINTER || state.endsAt - overworld.getTime() > LENGTH)) {
             state.season = NONE;
             state.markDirty();
          }
@@ -58,8 +60,8 @@ public final class Seasons {
             }
          }
 
-         if (state.season == WINTER && server.getTicks() % 40 == 0) {
-            winterBite(server);
+         if (state.season == WINTER && server.getTicks() % 5 == 0) {
+            winterTouch(server);
          }
       });
       ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ModNetworking.sendSeason(handler.getPlayer()));
@@ -82,15 +84,20 @@ public final class Seasons {
       return current(world.getServer()) == season;
    }
 
-   /** Cycle of Seasons: moves the world on to the next season. */
+   /** Demeter's Winter (Level 10): brings winter to the Overworld for a few minutes. */
    public static boolean cycle(ServerPlayerEntity player) {
+      if (player.getWorld().getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+         ActivePowers.fail(player, "Winter only comes to the Overworld.");
+         return false;
+      }
+
       MinecraftServer server = player.getServer();
       State state = state(server);
-      state.season = state.season == NONE ? SPRING : (state.season + 1) % 4;
+      state.season = WINTER;
       state.endsAt = server.getOverworld().getTime() + LENGTH;
       state.markDirty();
       ServerWorld world = player.getServerWorld();
-      world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.6), player.getZ(), 30, 1.5, 0.8, 1.5, 0.0);
+      world.spawnParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getBodyY(0.6), player.getZ(), 60, 1.5, 0.8, 1.5, 0.02);
       world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0F, 0.8F);
       server.getPlayerManager().broadcast(Text.literal(NAMES[state.season] + " has come.").formatted(COLORS[state.season]), false);
       ACTIVE = state.season;
@@ -102,19 +109,35 @@ public final class Seasons {
       return true;
    }
 
-   /** Winter: hostiles near players who wield the seasons take frost damage and are slowed. */
-   private static void winterBite(MinecraftServer server) {
+   /** True while Winter is active and this player (sworn to Demeter, in the Overworld) chills what they touch. */
+   public static boolean chills(ServerPlayerEntity player) {
+      return ACTIVE == WINTER
+         && player.getWorld().getRegistryKey() == net.minecraft.world.World.OVERWORLD
+         && sworn(com.greekgods.mod.util.PlayerProgressionSync.get(player));
+   }
+
+   /** Winter is Demeter's vow-bound power: it needs the flag and the vow. */
+   public static boolean sworn(com.greekgods.mod.progression.GodPlayerData data) {
+      return Powers.has(data, Powers.CYCLE_OF_SEASONS) && data.activeVow == com.greekgods.mod.god.God.DEMETER;
+   }
+
+   /** Chills a mob: slowed and frosted over, without freeze damage. */
+   public static void chill(ServerWorld world, LivingEntity target) {
+      target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 1));
+      world.spawnParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getBodyY(0.6), target.getZ(), 8, 0.3, 0.4, 0.3, 0.0);
+   }
+
+   /** Winter: mobs touching a Demeter-sworn player are chilled. Mobs elsewhere are left alone. */
+   private static void winterTouch(MinecraftServer server) {
       for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-         if (!Powers.has(com.greekgods.mod.util.PlayerProgressionSync.get(player), Powers.CYCLE_OF_SEASONS)) {
+         if (!chills(player)) {
             continue;
          }
 
          ServerWorld world = player.getServerWorld();
-         for (LivingEntity target : ActivePowers.hostilesAround(player, 12.0)) {
-            target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0), player);
-            target.setFrozenTicks(Math.max(target.getFrozenTicks(), target.getMinFreezeDamageTicks()));
-            target.damage(world, world.getDamageSources().freeze(), 1.0F);
-            world.spawnParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getBodyY(0.6), target.getZ(), 4, 0.3, 0.4, 0.3, 0.0);
+         for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(0.6),
+            e -> e != player && e.isAlive() && !(e instanceof net.minecraft.entity.player.PlayerEntity) && !e.hasStatusEffect(StatusEffects.SLOWNESS))) {
+            chill(world, target);
          }
       }
    }

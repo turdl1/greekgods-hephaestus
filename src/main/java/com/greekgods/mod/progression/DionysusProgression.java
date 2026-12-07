@@ -31,7 +31,7 @@ public final class DionysusProgression {
          .standardXp().passive("dionysus:vintage", "Vintage", "beneficial potions you drink last 25% longer.").build());
       GodProgression.add(BlessingEntry.builder(G, 3, "iron_stomach", "Iron Stomach")
          .requireMatching(Items.POTION, 3, "Any Potion with an effect", REAL).require(Items.FERMENTED_SPIDER_EYE, 8).require(Items.SUGAR, 16).require(Items.EMERALD, 24)
-         .standardXp().passive("dionysus:iron_stomach", "Iron Stomach", "you can't get Poison or Hunger.").build());
+         .standardXp().passive("dionysus:iron_stomach", "Iron Stomach", "you can't get Poison or Hunger.").repeatGift(Items.NETHER_WART, 8, "Nether Wart").repeatGift(Items.SUGAR, 8, "Sugar").build());
       GodProgression.add(BlessingEntry.builder(G, 4, "styx_mastery", "Styx Mastery")
          .requireMatching(Items.SPLASH_POTION, 2, "Any Splash Potion with an effect", REAL).require(Items.GUNPOWDER, 16).require(Items.BLAZE_POWDER, 8).require(Items.EMERALD, 32)
          .standardXp().passive(STYX_MASTERY_FLAG, "Styx Mastery", "poisons you put on weapons last 50% more hits.").build());
@@ -40,10 +40,10 @@ public final class DionysusProgression {
          .standardXp().passive(QUICK_BREW_FLAG, "Quick Brew", "brewing stands you use brew twice as fast.").build());
       GodProgression.add(BlessingEntry.builder(G, 6, "alchemical_affinity", "Alchemical Affinity")
          .requireMatching(Items.POTION, 4, "Any Potion with an effect", REAL).require(Items.GHAST_TEAR, 2).require(Items.GOLDEN_CARROT, 16).require(Items.EMERALD, 48)
-         .standardXp().power(Powers.ALCHEMICAL_AFFINITY).build());
+         .standardXp().power(Powers.ALCHEMICAL_AFFINITY).repeatGift(Items.GLISTERING_MELON_SLICE, 4, "Glistering Melon Slices").build());
       GodProgression.add(BlessingEntry.builder(G, 7, "bottomless_cup", "Bottomless Cup")
          .requireMatching(Items.LINGERING_POTION, 2, "Any Lingering Potion with an effect", REAL).require(Items.PHANTOM_MEMBRANE, 4).require(Items.BLAZE_POWDER, 16).require(Items.EMERALD, 64)
-         .standardXp().passive("dionysus:bottomless_cup", "Bottomless Cup", "potions you drink sometimes refill.").build());
+         .standardXp().passive("dionysus:bottomless_cup", "Bottomless Cup", "potions you drink sometimes refill.").repeatGift(Items.GHAST_TEAR, 1, "Ghast Tear").repeatGift(Items.BLAZE_POWDER, 4, "Blaze Powder").build());
       GodProgression.add(BlessingEntry.builder(G, 8, "dionysus_vow", "Dionysus' Vow")
          .requireMatching(Items.POTION, 4, "Any Potion with an effect", REAL).require(Items.GHAST_TEAR, 4).require(Items.GLISTERING_MELON_SLICE, 16).require(Items.EMERALD, 64).require(ModItems.ICHOR, 4)
          .standardXp().power(Powers.INTOXICATION).build());

@@ -29,7 +29,6 @@ public final class RecipeGates {
          gate(ModFoods.FABRIC, DemeterProgression.FABRIC_FLAG, "Demeter Level 1");
          gate(ModItems.AEGIS, "athena:aegis_recipe", "Athena Level 4");
          gate(ModItems.ATHENA_SPEAR, "athena:spear_recipe", "Athena Level 5");
-         gate(DemeterBlocks.GOLDEN_APPLE_SAPLING_ITEM, DemeterProgression.ORCHARD_FLAG, "Demeter Level 7");
       }
    }
 

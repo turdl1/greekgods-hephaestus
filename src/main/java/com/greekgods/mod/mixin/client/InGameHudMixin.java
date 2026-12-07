@@ -3,16 +3,18 @@ package com.greekgods.mod.mixin.client;
 import com.greekgods.mod.client.ClientGodData;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Poseidon's Deep Domain: the absorption hearts granted by water are drawn blue. */
+/** Poseidon's Deep Domain: the absorption hearts granted by water are drawn as plain blue hearts. */
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
    @Unique
@@ -29,21 +31,22 @@ public abstract class InGameHudMixin {
       this.greekgods$absorbingTotal = MathHelper.ceil(absorption / 2.0);
    }
 
-   @ModifyArg(
+   @Redirect(
       method = "renderHealthBar",
       at = @At(
          value = "INVOKE",
          target = "Lnet/minecraft/client/gui/hud/InGameHud;drawHeart(Lnet/minecraft/client/gui/DrawContext;Lnet/minecraft/client/gui/hud/InGameHud$HeartType;IIZZZ)V",
          ordinal = 1
-      ),
-      index = 1
+      )
    )
-   private InGameHud.HeartType greekgods$blueHeart(InGameHud.HeartType type) {
+   private void greekgods$blueHeart(InGameHud hud, DrawContext context, InGameHud.HeartType type, int x, int y, boolean hardcore, boolean blinking, boolean half) {
       int drawn = this.greekgods$absorbingDrawn++;
       if (type == InGameHud.HeartType.ABSORBING && drawn >= this.greekgods$absorbingTotal - ClientGodData.blueHearts()) {
-         return InGameHud.HeartType.FROZEN;
+         String name = "hud/heart/blue_" + (hardcore ? "hardcore_" : "") + (half ? "half" : "full") + (blinking ? "_blinking" : "");
+         context.drawGuiTexture(RenderLayer::getGuiTextured, Identifier.of("greekgods", name), x, y, 9, 9);
+         return;
       }
 
-      return type;
+      context.drawGuiTexture(RenderLayer::getGuiTextured, type.getTexture(hardcore, half, blinking), x, y, 9, 9);
    }
 }

@@ -32,7 +32,7 @@ public final class GodPassives {
    static {
       bonus("hermes:fleet_foot", EntityAttributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
       bonus("hermes:light_step", EntityAttributes.SAFE_FALL_DISTANCE, 2.0, Operation.ADD_VALUE);
-      bonus("hermes:stride", EntityAttributes.STEP_HEIGHT, 0.45, Operation.ADD_VALUE);
+      bonus("hermes:stride", EntityAttributes.SNEAKING_SPEED, 0.3, Operation.ADD_VALUE);
       bonus("hermes:ascension", EntityAttributes.FALL_DAMAGE_MULTIPLIER, -0.75, Operation.ADD_MULTIPLIED_TOTAL);
       bonus("zeus:herald", EntityAttributes.ATTACK_DAMAGE, 0.5, Operation.ADD_VALUE);
       bonus("zeus:vigor", EntityAttributes.ATTACK_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
@@ -45,10 +45,12 @@ public final class GodPassives {
       bonus("poseidon:blessing", EntityAttributes.LUCK, 1.0, Operation.ADD_VALUE);
       bonus("hades:nether_born", EntityAttributes.BURNING_TIME, -0.5, Operation.ADD_MULTIPLIED_BASE);
       bonus("demeter:harvest_blessing", EntityAttributes.MAX_ABSORPTION, 2.0, Operation.ADD_VALUE);
-      bonus("poseidon:deep_domain", EntityAttributes.MAX_ABSORPTION, 4.0, Operation.ADD_VALUE);
+      bonus("poseidon:deep_domain", EntityAttributes.MAX_ABSORPTION, 2.0, Operation.ADD_VALUE);
+      bonus("poseidon:seafarer", EntityAttributes.SUBMERGED_MINING_SPEED, 0.8, Operation.ADD_VALUE);
    }
 
    private static final Identifier DEEP_DOMAIN_SPEED = Identifier.of("greekgods", "passive/deep_domain_speed");
+   private static final Identifier DEEP_DOMAIN_HEART = Identifier.of("greekgods", "passive/deep_domain_heart");
    private static final Identifier SOUL_WALKER_SPEED = Identifier.of("greekgods", "passive/soul_walker_speed");
    private static final Identifier ASHEN_HIDE_ARMOR = Identifier.of("greekgods", "passive/ashen_hide_armor");
 
@@ -72,6 +74,12 @@ public final class GodPassives {
 
    /** Makes the player's permanent attribute bonuses match their flags. */
    public static void sync(ServerPlayerEntity player, GodPlayerData data) {
+      // 1.2 gave Hermes Level 5 a step-height bonus; it was removed in 1.3.
+      EntityAttributeInstance step = player.getAttributeInstance(EntityAttributes.STEP_HEIGHT);
+      if (step != null) {
+         step.removeModifier(Identifier.of("greekgods", "passive/hermes_stride_2"));
+      }
+
       for (Bonus bonus : BONUSES) {
          EntityAttributeInstance instance = player.getAttributeInstance(bonus.attribute);
          if (instance == null) {
@@ -111,20 +119,17 @@ public final class GodPassives {
          player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 0, true, false, true));
       }
 
-      // Poseidon: Night Diver and Seafarer
-      if (player.isSubmergedInWater()) {
-         if (data.hasFlag("poseidon:night_diver")) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 300, 0, true, false, true));
-         }
-
-         if (data.hasFlag("poseidon:seafarer")) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.CONDUIT_POWER, 60, 0, true, false, true));
-         }
+      // Poseidon: Seafarer works like Conduit Power without the effect: you never run out of air underwater (and mine
+      // at full speed there, see the attribute bonus). Night Diver's clear sight is client side (ClientPlayerEntityMixin).
+      if (player.isSubmergedInWater() && data.hasFlag("poseidon:seafarer")) {
+         player.setAir(player.getMaxAir());
       }
 
       // Poseidon: Deep Domain speed
-      setConditional(player, EntityAttributes.MOVEMENT_SPEED, DEEP_DOMAIN_SPEED, Powers.has(data, Powers.DEEP_DOMAIN) && PoseidonPowers.inDomain(player), 0.15,
-         Operation.ADD_MULTIPLIED_BASE);
+      boolean domain = Powers.has(data, Powers.DEEP_DOMAIN) && PoseidonPowers.inDomain(player);
+      setConditional(player, EntityAttributes.MOVEMENT_SPEED, DEEP_DOMAIN_SPEED, domain, 0.15, Operation.ADD_MULTIPLIED_BASE);
+      // ... and an extra heart that only exists while you are in your domain (it regenerates like any other heart).
+      setConditional(player, EntityAttributes.MAX_HEALTH, DEEP_DOMAIN_HEART, domain, 2.0, Operation.ADD_VALUE);
       // Dionysus: Strong Constitution and Iron Stomach
       if (data.hasFlag("dionysus:constitution") && player.hasStatusEffect(StatusEffects.NAUSEA)) {
          player.removeStatusEffect(StatusEffects.NAUSEA);

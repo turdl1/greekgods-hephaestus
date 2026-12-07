@@ -39,18 +39,7 @@ public final class ModItems {
    public static final Item MONSTER_ESSENCE = register("monster_essence", new Item(settings("monster_essence")));
    public static final Item MONSTER_BOOK = register("monster_book", new MonsterBookItem(settings("monster_book").maxCount(1)));
    public static final Item ICHOR = register("ichor", new Item(settings("ichor").maxCount(16)));
-   public static final Item CRYSTALLIZED_HONEY = register(
-      "crystallized_honey",
-      new Item(
-         settings("crystallized_honey")
-            .food(
-               new net.minecraft.component.type.FoodComponent.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build(),
-               com.greekgods.mod.demeter.ModFoods.consumable(
-                  new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.ABSORPTION, 1200, 0)
-               )
-            )
-      )
-   );
+   public static final Item CRYSTALLIZED_HONEY = register("crystallized_honey", new Item(settings("crystallized_honey")));
    public static final Item NECTAR = register(
       "nectar",
       new com.greekgods.mod.items.NectarItem(
@@ -272,7 +261,8 @@ public final class ModItems {
    }
 
    private static ArmorMaterial fineSilverArmorMaterial() {
-      return MaterialSystem.buildSimpleArmorMaterial("fine_silver", 22, 2, 6, 7, 3, 12, 0.0F, 0.0F);
+      // Fine Silver armor (each piece has a Refined Diamond in it) is as strong as diamond.
+      return MaterialSystem.buildSimpleArmorMaterial("fine_silver", 33, 3, 6, 8, 3, 12, 2.0F, 0.0F);
    }
 
    private static ArmorMaterial electrumArmorMaterial() {

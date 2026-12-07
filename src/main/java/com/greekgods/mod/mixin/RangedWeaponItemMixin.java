@@ -31,6 +31,8 @@ public abstract class RangedWeaponItemMixin {
          if (EnchantmentEffects.level(weapon, com.greekgods.mod.enchant.AthenaEnchanting.AFTERBURN) > 0) {
             arrow.setOnFireFor(100.0F);
          }
+
+         com.greekgods.mod.brewing.Poisons.onShoot(shooter, weapon, arrow);
       }
    }
 
@@ -39,7 +41,8 @@ public abstract class RangedWeaponItemMixin {
       World world, LivingEntity shooter, ItemStack weapon, ItemStack projectile, boolean critical, CallbackInfoReturnable<ProjectileEntity> cir
    ) {
       Integer draw = BowDraw.TICKS.get();
-      if (draw != null && cir.getReturnValue() instanceof PersistentProjectileEntity arrow) {
+      // Perfect Shot is for bows only: a crossbow has no release to time.
+      if (draw != null && weapon.getItem() instanceof net.minecraft.item.BowItem && cir.getReturnValue() instanceof PersistentProjectileEntity arrow) {
          boolean[] perfect = new boolean[1];
          float multiplier = EnchantmentEffects.bowDamageMultiplier(weapon, draw, perfect);
          if (multiplier != 1.0F) {

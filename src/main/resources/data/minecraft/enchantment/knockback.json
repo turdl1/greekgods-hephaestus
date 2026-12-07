@@ -3,7 +3,7 @@
   
   "supported_items": "#greekgods:enchantable/knockback",
   "weight": 5,
-  "max_level": 5,
+  "max_level": 3,
   "min_cost": { "base": 1, "per_level_above_first": 7 },
   "max_cost": { "base": 51, "per_level_above_first": 7 },
   "anvil_cost": 2,

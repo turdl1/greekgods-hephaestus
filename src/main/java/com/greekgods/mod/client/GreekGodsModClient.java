@@ -58,7 +58,8 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class GreekGodsModClient implements ClientModInitializer {
-   public static final String VERSION_LABEL = "Greek Gods v1.1";
+   public static final String VERSION_LABEL = "Greek Gods v" + net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("greekgods")
+      .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("1.3.0");
    private static final int TOOLTIP_WIDTH = 220;
    private static KeyBinding vowPowerKey;
    private static KeyBinding boundPowerKey;
@@ -213,7 +214,8 @@ public class GreekGodsModClient implements ClientModInitializer {
    private static void drawSeason(net.minecraft.client.gui.DrawContext context) {
       MinecraftClient client = MinecraftClient.getInstance();
       int season = ClientGodData.season();
-      if (season < 0 || client.options.hudHidden || client.player == null) {
+      if (season < 0 || client.options.hudHidden || client.player == null || client.world == null
+         || client.world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
          return;
       }
 

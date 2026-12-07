@@ -47,12 +47,27 @@ public final class ModTrades {
       add(VillagerProfession.FLETCHER, 3, buys(ModItems.SILVER_ARROW, 12, 1, 10));
       // Cleric: monster essence
       add(VillagerProfession.CLERIC, 2, buys(ModItems.MONSTER_ESSENCE, 8, 1, 5));
-      // Every master villager sells one random god's idol.
-      for (VillagerProfession profession : com.greekgods.mod.market.Market.PROFESSIONS) {
-         add(profession, 5, (entity, random) -> {
-            Item[] idols = ModIdols.all();
-            return new TradeOffer(new TradedItem(Items.EMERALD, 32), new ItemStack(idols[random.nextInt(idols.length)]), 3, 30, 0.05F);
-         });
+      // Every master villager also sells its own god idol: see {@link #ensureIdol}.
+   }
+
+   /**
+    * Master villagers always sell a god idol. Which god is fixed per villager (picked from its UUID), so a villager's
+    * idol never changes. Called whenever trades are filled in or shown to a player.
+    */
+   public static void ensureIdol(net.minecraft.entity.passive.VillagerEntity villager) {
+      if (villager.getVillagerData().getLevel() < 5 || villager.getWorld().isClient) {
+         return;
       }
+
+      net.minecraft.village.TradeOfferList offers = villager.getOffers();
+      for (TradeOffer offer : offers) {
+         if (ModIdols.isIdol(offer.getSellItem())) {
+            return;
+         }
+      }
+
+      Item[] idols = ModIdols.all();
+      Item idol = idols[Math.floorMod(villager.getUuid().hashCode(), idols.length)];
+      offers.add(new TradeOffer(new TradedItem(Items.EMERALD, 32), new ItemStack(idol), 3, 30, 0.05F));
    }
 }

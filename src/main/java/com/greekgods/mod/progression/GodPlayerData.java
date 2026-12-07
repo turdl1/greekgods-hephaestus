@@ -117,7 +117,7 @@ public class GodPlayerData {
          }
 
          data.activeVow = God.byId(nbt.getString("activeVow"));
-         data.vowChangeAllowedAt = nbt.getLong("vowChangeAllowedAt");
+         data.vowChangeAllowedAt = 0L; // vow changes no longer have a waiting time
          NbtCompound cooldownsNbt = nbt.getCompound("cooldowns");
          for (String key : cooldownsNbt.getKeys()) {
             data.cooldowns.put(key, cooldownsNbt.getLong(key));

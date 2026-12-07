@@ -84,7 +84,15 @@ public final class BlessingRewardSystem {
     * Makes the player's max-health modifiers match their data: +2 hearts while any vow is active, +1 heart per Nectar drunk.
     * Called on join, respawn and whenever the vow or Nectar count changes, so the hearts survive death.
     */
+   /** Nectar can add at most this many hearts. */
+   public static final int MAX_NECTAR = 18;
+
    public static void syncHealthModifiers(ServerPlayerEntity player, GodPlayerData data) {
+      EntityAttributeInstance step = player.getAttributeInstance(EntityAttributes.STEP_HEIGHT);
+      if (step != null) {
+         step.removeModifier(Identifier.of("greekgods", "passive/hermes_stride_2")); // removed 1.2 Hermes bonus
+      }
+
       EntityAttributeInstance maxHealth = player.getAttributeInstance(EntityAttributes.MAX_HEALTH);
       if (maxHealth == null) {
          return;
@@ -102,7 +110,7 @@ public final class BlessingRewardSystem {
 
       maxHealth.removeModifier(NECTAR_HEALTH_MODIFIER_ID);
       if (data.nectarConsumed > 0) {
-         maxHealth.addPersistentModifier(new EntityAttributeModifier(NECTAR_HEALTH_MODIFIER_ID, data.nectarConsumed * 2.0, Operation.ADD_VALUE));
+         maxHealth.addPersistentModifier(new EntityAttributeModifier(NECTAR_HEALTH_MODIFIER_ID, Math.min(data.nectarConsumed, MAX_NECTAR) * 2.0, Operation.ADD_VALUE));
       }
 
       if (player.getHealth() > player.getMaxHealth()) {

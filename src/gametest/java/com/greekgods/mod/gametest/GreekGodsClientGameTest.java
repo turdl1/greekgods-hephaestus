@@ -154,7 +154,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       ctx.waitForScreen(TitleScreen.class);
       String version = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getVersion().getFriendlyString();
       String modName = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getName();
-      this.check("mod list shows version 1.2.0", version.equals("1.2.0"), version);
+      this.check("mod list shows version 1.3.0", version.equals("1.3.0"), version);
       this.check("mod list name is Greek Gods", modName.equals("Greek Gods"), modName);
       java.util.List<String> unnamed = ctx.computeOnClient(client -> {
          java.util.List<String> missing = new java.util.ArrayList<>();
@@ -201,6 +201,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
          sp.getServer().runOnServer(this::demeterChecks);
          sp.getServer().runOnServer(this::powerChecks);
          sp.getServer().runOnServer(this::v12Checks);
+         sp.getServer().runOnServer(this::v13Checks);
          this.combatChecks(ctx, sp);
          this.guiChecks(ctx, sp);
          this.v12GuiChecks(ctx, sp);
@@ -359,9 +360,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
 
       this.check("Athena levels 1-8 complete", ok && data.getLevel(God.ATHENA) == 8);
       this.check("Athena Level 8 lifts the enchantment count cap", AthenaEnchanting.maxCount(data) > 50, AthenaEnchanting.maxCount(data));
-      this.check("vow switching has a 1-day cooldown", VowSystem.takeVow(player, God.ATHENA) != null);
-      data.vowChangeAllowedAt = 0L; // a day passes
-      this.check("switch vow to Athena", VowSystem.takeVow(player, God.ATHENA) == null);
+      this.check("switch vow to Athena (no cooldown)", VowSystem.takeVow(player, God.ATHENA) == null);
       this.check("breaking Hephaestus's vow resets him to Level 7", data.getLevel(God.HEPHAESTUS) == 7, data.getLevel(God.HEPHAESTUS));
       this.check("broken vow removes Level 8-10 powers", !data.hasFlag("power:forgeheart") && !data.hasFlag("divine_shard_hephaestus:unlocked"));
       this.check("Levels 1-7 powers stay", data.hasFlag(IchorForging.UNLOCK_FLAG));
@@ -378,7 +377,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       this.check("Athena reset to 7 after switching away", data.getLevel(God.ATHENA) == 7);
       this.complete(player, God.HEPHAESTUS, 9);
       this.check("redo Hephaestus Level 10", this.complete(player, God.HEPHAESTUS, 10) == null);
-      this.check("redoing Level 10 gives no extra Nectar", this.countItem(player, ModItems.NECTAR) == 2, this.countItem(player, ModItems.NECTAR));
+      this.check("redoing Level 10 gives another Nectar", this.countItem(player, ModItems.NECTAR) == 3, this.countItem(player, ModItems.NECTAR));
 
       // Drink a Nectar
       ItemStack nectar = new ItemStack(ModItems.NECTAR);
@@ -450,7 +449,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       // Anvil: no Too Expensive, only learned enchantments
       AnvilScreenHandler anvil = new AnvilScreenHandler(0, player.getInventory(), ScreenHandlerContext.create(world, player.getBlockPos()));
       ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-      book.set(DataComponentTypes.STORED_ENCHANTMENTS, single(world, AthenaEnchanting.CRITICAL_CHANCE, 5));
+      book.set(DataComponentTypes.STORED_ENCHANTMENTS, single(world, AthenaEnchanting.CRITICAL_CHANCE, 3));
       ItemStack heavy = new ItemStack(ModItems.METAL_GEAR.get(com.greekgods.mod.equipment.MaterialSystem.Material.STEEL).get("sword"));
       heavy.set(DataComponentTypes.REPAIR_COST, 200);
       anvil.getSlot(0).setStack(heavy);
@@ -580,11 +579,57 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       this.check("clearing effects doesn't clear the cooldown", data.onCooldown(Powers.FROST_WAVE.id(), player.getServerWorld().getTime()));
       this.check("Demeter Level 10 grants Cycle of Seasons", Powers.has(data, Powers.CYCLE_OF_SEASONS));
       ActivePowers.use(player, Powers.CYCLE_OF_SEASONS.id());
-      this.check("Cycle of Seasons starts Spring", Seasons.current(server) == Seasons.SPRING, Seasons.current(server));
-      this.check("the season lasts three days", Math.abs(Seasons.ticksLeft(server) - 3 * Powers.DAY) < 20, Seasons.ticksLeft(server));
+      this.check("Winter power brings Winter", Seasons.current(server) == Seasons.WINTER, Seasons.current(server));
+      this.check("Winter lasts three minutes", Math.abs(Seasons.ticksLeft(server) - Seasons.LENGTH) < 20, Seasons.ticksLeft(server));
    }
 
    // =================================================================================================
+   private void v13Checks(MinecraftServer server) {
+      ServerPlayerEntity player = player(server);
+      GodPlayerData data = PlayerProgressionSync.get(player);
+      this.check("Crystallized Honey is not food", !new ItemStack(ModItems.CRYSTALLIZED_HONEY).contains(DataComponentTypes.FOOD));
+
+      int drunk = data.nectarConsumed;
+      data.nectarConsumed = BlessingRewardSystem.MAX_NECTAR;
+      ItemStack bottle = new ItemStack(ModItems.NECTAR);
+      bottle.finishUsing(player.getServerWorld(), player);
+      this.check("Nectar stops at 18 extra hearts", data.nectarConsumed == 18 && bottle.getCount() == 1, data.nectarConsumed);
+      data.nectarConsumed = drunk;
+      BlessingRewardSystem.syncHealthModifiers(player, data);
+
+      int arrows = this.countItem(player, Items.ARROW);
+      String repeat = this.complete(player, God.ATHENA, 3);
+      this.check("repeating Athena Level 3 gives 16 Arrows", repeat == null && this.countItem(player, Items.ARROW) - arrows == 16, repeat == null ? this.countItem(player, Items.ARROW) - arrows : repeat);
+
+      var enchantments = server.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT);
+      int knockback = enchantments.getOrThrow(net.minecraft.enchantment.Enchantments.KNOCKBACK).value().getMaxLevel();
+      int unbreaking = enchantments.getOrThrow(net.minecraft.enchantment.Enchantments.UNBREAKING).value().getMaxLevel();
+      this.check("Wall Slam and Unbreaking stop at III", knockback == 3 && unbreaking == 3, knockback + "/" + unbreaking);
+      StringBuilder overVanilla = new StringBuilder();
+      for (var key : List.of(AthenaEnchanting.SWEEPING_EDGE, AthenaEnchanting.BULWARK, AthenaEnchanting.CRITICAL_CHANCE)) {
+         if (enchantments.getOrThrow(key).value().getMaxLevel() != 3) {
+            overVanilla.append(key.getValue()).append(' ');
+         }
+      }
+
+      for (var key : List.of(AthenaEnchanting.PROJECTILE_PROTECTION, AthenaEnchanting.BLAST_PROTECTION, AthenaEnchanting.FIRE_PROTECTION)) {
+         if (enchantments.getOrThrow(key).value().getMaxLevel() != 4) {
+            overVanilla.append(key.getValue()).append(' ');
+         }
+      }
+
+      this.check("no enchantment goes past its vanilla level (Sweeping, Bulwark, Critical Chance III; protections IV)", overVanilla.isEmpty(), overVanilla);
+
+      net.minecraft.entity.passive.VillagerEntity master = EntityType.VILLAGER.create(player.getServerWorld(), SpawnReason.COMMAND);
+      master.refreshPositionAndAngles(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      master.setVillagerData(master.getVillagerData().withProfession(net.minecraft.village.VillagerProfession.LIBRARIAN).withLevel(5));
+      player.getServerWorld().spawnEntity(master);
+      com.greekgods.mod.registry.ModTrades.ensureIdol(master);
+      long idolTrades = master.getOffers().stream().filter(offer -> com.greekgods.mod.registry.ModIdols.isIdol(offer.getSellItem())).count();
+      this.check("master villagers always sell one god idol", idolTrades == 1, idolTrades);
+      master.discard();
+   }
+
    private void v12Checks(MinecraftServer server) {
       ServerPlayerEntity player = player(server);
       ServerWorld world = player.getServerWorld();
@@ -876,6 +921,38 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
          ServerPlayerEntity p = player(server);
          p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 0.0F, 0.0F);
       });
+      ctx.waitTicks(3);
+      // Charging a throw: the flat spear sprite, raised to throw.
+      ctx.getInput().holdKey(o -> o.useKey);
+      ctx.waitTicks(15);
+      ctx.takeScreenshot("greekgods_12c_spear_charging_third_person");
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity p = player(server);
+         p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 90.0F, 0.0F);
+      });
+      ctx.waitTicks(4);
+      ctx.takeScreenshot("greekgods_12d_spear_charging_side");
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+      ctx.waitTicks(3);
+      ctx.takeScreenshot("greekgods_12e_spear_charging_first_person");
+      // Swapping the spear out cancels the throw; a divine sword shows the handheld pose.
+      sp.getServer().runOnServer(server -> player(server).setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.HEPHAESTUS_DIVINE_SWORD)));
+      ctx.waitTicks(2);
+      ctx.getInput().releaseKey(o -> o.useKey);
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT));
+      ctx.waitTicks(4);
+      ctx.takeScreenshot("greekgods_12f_sword_third_person");
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity p = player(server);
+         p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), 0.0F, 0.0F);
+      });
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+      ctx.waitTicks(10);
+      ctx.takeScreenshot("greekgods_12g_sword_first_person");
+      sp.getServer().runOnServer(server -> player(server).setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.DIVINE_SPEAR)));
+      ctx.waitTicks(20);
+      ctx.takeScreenshot("greekgods_12h_divine_spear_first_person");
+      ctx.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT));
       ctx.waitTicks(3);
       // An empty main hand lets the use key raise the Aegis.
       sp.getServer().runOnServer(server -> player(server).setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY));

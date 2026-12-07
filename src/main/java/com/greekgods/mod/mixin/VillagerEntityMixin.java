@@ -19,6 +19,17 @@ public abstract class VillagerEntityMixin {
    @Shadow
    private int experience;
 
+   /** Master villagers always sell a god idol (see ModTrades.ensureIdol). */
+   @Inject(method = "fillRecipes", at = @At("TAIL"))
+   private void greekgods$idolOnLevelUp(CallbackInfo ci) {
+      com.greekgods.mod.registry.ModTrades.ensureIdol((VillagerEntity)(Object)this);
+   }
+
+   @Inject(method = "prepareOffersFor", at = @At("HEAD"))
+   private void greekgods$idolForOldMasters(PlayerEntity player, CallbackInfo ci) {
+      com.greekgods.mod.registry.ModTrades.ensureIdol((VillagerEntity)(Object)this);
+   }
+
    @Inject(method = "prepareOffersFor", at = @At("TAIL"))
    private void greekgods$silverTongue(PlayerEntity player, CallbackInfo ci) {
       if (player instanceof ServerPlayerEntity serverPlayer && PlayerProgressionSync.get(serverPlayer).hasFlag(HermesProgression.SILVER_TONGUE_FLAG)) {
