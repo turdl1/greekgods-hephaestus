@@ -22,7 +22,9 @@
     "EnchantmentHelperMixin",
     "EnchantmentScreenHandlerMixin",
     "EntityDeflectionMixin",
+    "EntityVoidMixin",
     "FishingBobberEntityMixin",
+    "ItemEntityMixin",
     "ItemStackMixin",
     "LivingEntityMixin",
     "MerchantScreenHandlerMixin",
@@ -43,6 +45,7 @@
     "client.HeldItemRendererMixin",
     "client.MinecraftClientMixin",
     "client.BrewingStandScreenMixin",
+    "client.EnchantmentScreenMixin",
     "client.HandledScreenAccessor",
     "client.InGameHudMixin",
     "client.MerchantScreenMixin"

@@ -139,4 +139,15 @@ public abstract class PlayerEntityMixin {
          }
       }
    }
+
+   /** The Enchanting Table takes more levels than vanilla (see EnchantCosts). */
+   @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "applyEnchantmentCosts", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+   private int greekgods$tableCost(int levels) {
+      PlayerEntity self = (PlayerEntity)(Object)this;
+      if (self.currentScreenHandler instanceof com.greekgods.mod.enchant.EnchantCosts.TableHooks table) {
+         return table.greekgods$levelsFor(self, levels);
+      }
+
+      return levels;
+   }
 }

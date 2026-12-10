@@ -154,7 +154,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       ctx.waitForScreen(TitleScreen.class);
       String version = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getVersion().getFriendlyString();
       String modName = FabricLoader.getInstance().getModContainer("greekgods").orElseThrow().getMetadata().getName();
-      this.check("mod list shows version 1.3.0", version.equals("1.3.0"), version);
+      this.check("mod list shows version 1.4.0", version.equals("1.4.0"), version);
       this.check("mod list name is Greek Gods", modName.equals("Greek Gods"), modName);
       java.util.List<String> unnamed = ctx.computeOnClient(client -> {
          java.util.List<String> missing = new java.util.ArrayList<>();
@@ -203,6 +203,9 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
          sp.getServer().runOnServer(this::v12Checks);
          sp.getServer().runOnServer(this::v13Checks);
          this.combatChecks(ctx, sp);
+         sp.getServer().runOnServer(this::v14Checks);
+         this.thunderboltChecks(ctx, sp);
+         this.reiChecks(ctx);
          this.guiChecks(ctx, sp);
          this.v12GuiChecks(ctx, sp);
          sp.getServer().runOnServer(server -> {
@@ -457,7 +460,7 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       anvil.updateResult();
       ItemStack output = anvil.getSlot(2).getStack();
       this.check("anvil applies a learned enchantment despite a huge prior-work cost", !output.isEmpty(), output);
-      this.check("anvil cost is capped (never Too Expensive)", anvil.getLevelCost() <= 30 && anvil.getLevelCost() > 0, anvil.getLevelCost());
+      this.check("anvil cost is capped (never Too Expensive)", anvil.getLevelCost() < 40 && anvil.getLevelCost() > 0, anvil.getLevelCost());
       this.check("anvil output has no prior-work penalty", output.getOrDefault(DataComponentTypes.REPAIR_COST, 0) == 0);
       anvil.onClosed(player);
 
@@ -630,6 +633,278 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       master.discard();
    }
 
+
+   // =================================================================================================
+   // 1.4: fixes and features from the 1.3 playtest
+   private void v14Checks(MinecraftServer server) {
+      ServerPlayerEntity player = player(server);
+      ServerWorld world = player.getServerWorld();
+      GodPlayerData data = PlayerProgressionSync.get(player);
+
+      // Death's Bargain is a passive: not a clickable power
+      this.check("Death's Bargain is passive (no inventory button)", !com.greekgods.mod.powers.Powers.DEATHS_BARGAIN.active());
+
+      // Bident never despawns (a plain trident still does after a minute in the ground)
+      net.minecraft.entity.projectile.TridentEntity bident = new net.minecraft.entity.projectile.TridentEntity(world, player, new ItemStack(ModItems.BIDENT));
+      net.minecraft.entity.projectile.TridentEntity trident = new net.minecraft.entity.projectile.TridentEntity(world, player, new ItemStack(Items.TRIDENT));
+      for (int i = 0; i < 1300; i++) {
+         bident.age();
+         trident.age();
+      }
+
+      this.check("a thrown Bident never despawns", !bident.isRemoved() && bident.getType() == com.greekgods.mod.registry.ModEntities.BIDENT, bident.getType());
+      this.check("(control) a plain thrown trident still despawns", trident.isRemoved());
+      ItemEntity dropped = new ItemEntity(world, player.getX(), player.getY() + 1, player.getZ(), new ItemStack(ModItems.BIDENT));
+      world.spawnEntity(dropped);
+      dropped.tick();
+      this.check("a dropped Bident never despawns", dropped.getItemAge() == -32768, dropped.getItemAge());
+      dropped.discard();
+      this.check("the Bident survives fire and lava", new ItemStack(ModItems.BIDENT).takesDamageFrom(world.getDamageSources().lava()) == false);
+
+      // Poison gives its bottle back in the same hand
+      ItemStack venom = new ItemStack(Items.POTION);
+      venom.set(DataComponentTypes.POTION_CONTENTS, new net.minecraft.component.type.PotionContentsComponent(Poisons.VENOM));
+      ItemStack sword = new ItemStack(Items.IRON_SWORD);
+      player.setStackInHand(Hand.MAIN_HAND, venom);
+      player.setStackInHand(Hand.OFF_HAND, sword);
+      boolean coated = Poisons.tryUse(player, Hand.MAIN_HAND, player.getMainHandStack());
+      this.check("using a poison coats the weapon in the other hand", coated && player.getOffHandStack().contains(Poisons.COATING));
+      this.check("the empty poison bottle is left in your hand", player.getMainHandStack().isOf(Items.GLASS_BOTTLE), player.getMainHandStack());
+      player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+      player.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
+
+      // Brewing stand byproduct slot: shift-click in and out
+      net.minecraft.inventory.SimpleInventory stand = new net.minecraft.inventory.SimpleInventory(6);
+      net.minecraft.screen.BrewingStandScreenHandler brewing = new net.minecraft.screen.BrewingStandScreenHandler(0, player.getInventory(), stand, new net.minecraft.screen.ArrayPropertyDelegate(2));
+      ItemStack keep9 = player.getInventory().getStack(9).copy();
+      player.getInventory().setStack(9, new ItemStack(Items.GLASS_BOTTLE, 3));
+      brewing.onSlotClick(5, 0, net.minecraft.screen.slot.SlotActionType.QUICK_MOVE, player);
+      this.check("shift-clicking Glass Bottles fills the empty byproduct slot with one", stand.getStack(5).isOf(Items.GLASS_BOTTLE) && stand.getStack(5).getCount() == 1, stand.getStack(5));
+      this.check("the rest of the bottles go to the potion slots", stand.getStack(0).isOf(Items.GLASS_BOTTLE), stand.getStack(0));
+      stand.setStack(5, new ItemStack(ModItems.AQUA_FORTIS));
+      player.getInventory().setStack(9, ItemStack.EMPTY);
+      int fortisBefore = this.countItem(player, ModItems.AQUA_FORTIS);
+      brewing.onSlotClick(41, 0, net.minecraft.screen.slot.SlotActionType.QUICK_MOVE, player);
+      this.check("Aqua Fortis can be shift-clicked out of the byproduct slot", stand.getStack(5).isEmpty() && this.countItem(player, ModItems.AQUA_FORTIS) == fortisBefore + 1, stand.getStack(5));
+      player.getInventory().remove(s -> s.isOf(ModItems.AQUA_FORTIS) || s.isOf(Items.GLASS_BOTTLE), 64, player.playerScreenHandler.getCraftingInput());
+      player.getInventory().setStack(9, keep9);
+
+      // Aqua Fortis has no crafting recipe any more
+      boolean fortisRecipe = server.getRecipeManager().get(RegistryKey.of(RegistryKeys.RECIPE, Identifier.of("greekgods", "aqua_fortis"))).isPresent();
+      this.check("Aqua Fortis can no longer be crafted (byproduct only)", !fortisRecipe);
+      this.check("the altar tip no longer mentions a crafting recipe for Aqua Fortis", !com.greekgods.mod.guide.ModGuide.altarTip(ModItems.AQUA_FORTIS).contains("Iron Ingot"));
+      this.check("Power is just called Power", com.greekgods.mod.enchant.AthenaEnchanting.ALL.get(AthenaEnchanting.POWER).name().equals("Power")
+         && !com.greekgods.mod.enchant.AthenaEnchanting.ALL.get(AthenaEnchanting.POWER).description().contains("Perfect"));
+
+      // Golden Apple Sapling needs Ichor-Infused Soil; leaves drop apples like oak
+      BlockPos soil = player.getBlockPos().add(6, -1, -6);
+      world.setBlockState(soil, Blocks.DIRT.getDefaultState());
+      world.setBlockState(soil.up(), Blocks.AIR.getDefaultState());
+      boolean onDirt = DemeterBlocks.GOLDEN_APPLE_SAPLING.getDefaultState().canPlaceAt(world, soil.up());
+      world.setBlockState(soil, DemeterBlocks.ICHOR_SOIL.getDefaultState());
+      boolean onIchor = DemeterBlocks.GOLDEN_APPLE_SAPLING.getDefaultState().canPlaceAt(world, soil.up());
+      this.check("Golden Apple Sapling can't be planted on dirt", !onDirt);
+      this.check("Golden Apple Sapling can be planted on Ichor-Infused Soil", onIchor);
+      world.setBlockState(soil, Blocks.DIRT.getDefaultState());
+      net.minecraft.block.BlockState ripe = DemeterBlocks.GOLDEN_APPLE_LEAVES.getDefaultState().with(com.greekgods.mod.demeter.GoldenAppleLeavesBlock.AGE, 3);
+      int apples = 0;
+      for (int i = 0; i < 2000; i++) {
+         for (ItemStack drop : net.minecraft.block.Block.getDroppedStacks(ripe, world, soil, null)) {
+            if (drop.isOf(Items.GOLDEN_APPLE)) {
+               apples += drop.getCount();
+            }
+         }
+      }
+
+      this.check("ripe Golden Apple Leaves drop apples about as rarely as oak (0.5%)", apples <= 25, apples + " in 2000");
+
+      // Enchanting costs
+      var enchantReg = server.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+      RegistryEntry<Enchantment> smiteEntry = enchantReg.getOrThrow(AthenaEnchanting.SMITE);
+      RegistryEntry<Enchantment> unbreakingEntry = enchantReg.getOrThrow(AthenaEnchanting.UNBREAKING);
+      this.check("table: top slot costs 9 levels, 15 for a damage enchantment",
+         com.greekgods.mod.enchant.EnchantCosts.tableCost(2, unbreakingEntry) == 9 && com.greekgods.mod.enchant.EnchantCosts.tableCost(2, smiteEntry) == 15);
+      net.minecraft.screen.EnchantmentScreenHandler table = new net.minecraft.screen.EnchantmentScreenHandler(1, player.getInventory(), ScreenHandlerContext.EMPTY);
+      table.enchantmentId[2] = enchantReg.getRawId(smiteEntry.value());
+      var previousHandler = player.currentScreenHandler;
+      player.currentScreenHandler = table;
+      player.experienceLevel = 50;
+      player.applyEnchantmentCosts(new ItemStack(Items.IRON_SWORD), 3);
+      player.currentScreenHandler = previousHandler;
+      this.check("enchanting Smite in the top slot really takes 15 levels", player.experienceLevel == 35, player.experienceLevel);
+      player.experienceLevel = 0;
+
+      // Set bonuses strike back
+      net.minecraft.entity.mob.ZombieEntity zombie = EntityType.ZOMBIE.create(world, SpawnReason.COMMAND);
+      zombie.refreshPositionAndAngles(player.getX() + 2, player.getY(), player.getZ(), 0, 0);
+      zombie.setAiDisabled(true);
+      world.spawnEntity(zombie);
+      ItemStack[] keepArmor = new ItemStack[4];
+      EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+      for (int i = 0; i < 4; i++) {
+         keepArmor[i] = player.getEquippedStack(slots[i]).copy();
+      }
+
+      this.wear(player, ModItems.ZEUS_DIVINE_HELMET, ModItems.ZEUS_DIVINE_CHESTPLATE, ModItems.ZEUS_DIVINE_LEGGINGS, ModItems.ZEUS_DIVINE_BOOTS);
+      data.setFlag("divine_shard_zeus:unlocked");
+      float zombieHealth = zombie.getHealth();
+      this.hitBy(player, zombie);
+      this.check("Zeus set: every attacker is shocked", zombie.getHealth() < zombieHealth - 4.0F, zombieHealth + " -> " + zombie.getHealth());
+      this.check("Zeus set: the attacker is Charged", zombie.hasStatusEffect(ModEffects.CHARGED));
+      this.check("Zeus set no longer duplicates Grounded's lightning immunity in its text",
+         !GodProgression.byLevel(God.ZEUS, 9).powerDescriptionLines.toString().contains("lightning can't hurt you"), GodProgression.byLevel(God.ZEUS, 9).powerDescriptionLines);
+      data.permanentFlags.remove("divine_shard_zeus:unlocked");
+
+      this.wear(player, ModItems.ATHENA_DIVINE_HELMET, ModItems.ATHENA_DIVINE_CHESTPLATE, ModItems.ATHENA_DIVINE_LEGGINGS, ModItems.ATHENA_DIVINE_BOOTS);
+      data.setFlag("divine_shard_athena:unlocked");
+      this.hitBy(player, zombie);
+      float exposed = com.greekgods.mod.powers.SetBonuses.exposedBonus(zombie, world.getDamageSources().playerAttack(player), 10.0F);
+      this.check("Athena set: the attacker is Exposed (glows) and takes 30% more from you", zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.GLOWING) && Math.abs(exposed - 13.0F) < 0.01F, exposed);
+      data.permanentFlags.remove("divine_shard_athena:unlocked");
+
+      this.wear(player, ModItems.DIONYSUS_DIVINE_HELMET, ModItems.DIONYSUS_DIVINE_CHESTPLATE, ModItems.DIONYSUS_DIVINE_LEGGINGS, ModItems.DIONYSUS_DIVINE_BOOTS);
+      data.setFlag("divine_shard_dionysus:unlocked");
+      zombie.clearStatusEffects();
+      this.hitBy(player, zombie);
+      boolean ailed = zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS) || zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WEAKNESS)
+         || zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON) || zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE);
+      this.check("Dionysus set: the attacker is struck by an ailment", ailed);
+      this.check("Dionysus set text no longer repeats Constitution / Iron Stomach",
+         !GodProgression.byLevel(God.DIONYSUS, 9).powerDescriptionLines.toString().contains("can't get Poison"), GodProgression.byLevel(God.DIONYSUS, 9).powerDescriptionLines);
+      data.permanentFlags.remove("divine_shard_dionysus:unlocked");
+
+      this.wear(player, ModItems.HELM_OF_DARKNESS, ModItems.HADES_DIVINE_CHESTPLATE, ModItems.HADES_DIVINE_LEGGINGS, ModItems.HADES_DIVINE_BOOTS);
+      data.setFlag("divine_shard_hades:unlocked");
+      this.hitBy(player, zombie);
+      this.check("Hades set: the attacker withers", zombie.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER));
+      data.permanentFlags.remove("divine_shard_hades:unlocked");
+
+      this.wear(player, ModItems.DEMETER_DIVINE_HELMET, ModItems.DEMETER_DIVINE_CHESTPLATE, ModItems.DEMETER_DIVINE_LEGGINGS, ModItems.DEMETER_DIVINE_BOOTS);
+      data.setFlag("divine_shard_demeter:unlocked");
+      zombie.clearStatusEffects();
+      this.hitBy(player, zombie);
+      var slow = zombie.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);
+      this.check("Demeter set: roots snare the attacker", slow != null && slow.getAmplifier() == 3, slow);
+      data.permanentFlags.remove("divine_shard_demeter:unlocked");
+
+      this.wear(player, ModItems.POSEIDON_DIVINE_HELMET, ModItems.POSEIDON_DIVINE_CHESTPLATE, ModItems.POSEIDON_DIVINE_LEGGINGS, ModItems.POSEIDON_DIVINE_BOOTS);
+      data.setFlag("divine_shard_poseidon:unlocked");
+      zombie.setVelocity(Vec3d.ZERO);
+      this.hitBy(player, zombie);
+      this.check("Poseidon set: a wave hurls the attacker back", zombie.getVelocity().horizontalLength() > 0.3, zombie.getVelocity());
+      data.permanentFlags.remove("divine_shard_poseidon:unlocked");
+
+      this.wear(player, ModItems.HERMES_DIVINE_HELMET, ModItems.HERMES_DIVINE_CHESTPLATE, ModItems.HERMES_DIVINE_LEGGINGS, ModItems.HERMES_DIVINE_BOOTS);
+      data.setFlag("divine_shard_hermes:unlocked");
+      int dodged = 0;
+      for (int i = 0; i < 100; i++) {
+         player.setHealth(player.getMaxHealth());
+         player.timeUntilRegen = 0;
+         if (!player.damage(world, world.getDamageSources().mobAttack(zombie), 1.0F)) {
+            dodged++;
+         }
+      }
+
+      this.check("Hermes set: about 1 attack in 5 is dodged", dodged >= 8 && dodged <= 35, dodged + " of 100");
+      data.permanentFlags.remove("divine_shard_hermes:unlocked");
+      for (int i = 0; i < 4; i++) {
+         player.equipStack(slots[i], keepArmor[i]);
+      }
+
+      zombie.discard();
+      player.clearStatusEffects();
+      player.setHealth(player.getMaxHealth());
+   }
+
+   private void wear(ServerPlayerEntity player, net.minecraft.item.Item head, net.minecraft.item.Item chest, net.minecraft.item.Item legs, net.minecraft.item.Item feet) {
+      player.equipStack(EquipmentSlot.HEAD, new ItemStack(head));
+      player.equipStack(EquipmentSlot.CHEST, new ItemStack(chest));
+      player.equipStack(EquipmentSlot.LEGS, new ItemStack(legs));
+      player.equipStack(EquipmentSlot.FEET, new ItemStack(feet));
+   }
+
+   /** The zombie hits the player once (damage is healed right away). */
+   private void hitBy(ServerPlayerEntity player, net.minecraft.entity.mob.ZombieEntity zombie) {
+      player.setHealth(player.getMaxHealth());
+      player.timeUntilRegen = 0;
+      zombie.timeUntilRegen = 0;
+      player.damage(player.getServerWorld(), player.getServerWorld().getDamageSources().mobAttack(zombie), 2.0F);
+      player.setHealth(player.getMaxHealth());
+   }
+
+   /** Zeus' Thunderbolt: thrown, stays in hand, recharges, and hits hard. */
+   private void thunderboltChecks(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         ServerWorld world = player.getServerWorld();
+         BlockPos at = player.getBlockPos();
+         for (BlockPos pos : BlockPos.iterate(at.add(-1, 0, 1), at.add(1, 2, 12))) {
+            world.setBlockState(pos, Blocks.AIR.getDefaultState());
+         }
+
+         net.minecraft.entity.mob.ZombieEntity zombie = EntityType.ZOMBIE.create(world, SpawnReason.COMMAND);
+         zombie.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ() + 8, 0, 0);
+         zombie.setAiDisabled(true);
+         zombie.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE, 2000));
+         world.spawnEntity(zombie);
+         this.boltTarget = zombie.getUuid();
+         player.getItemCooldownManager().remove(net.minecraft.util.Identifier.of("greekgods", "thunderbolt"));
+         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.THUNDERBOLT));
+         player.networkHandler.requestTeleport(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F); // face +Z, level
+      });
+      ctx.waitTicks(5);
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         ItemStack bolt = player.getMainHandStack();
+         this.boltHealth = ((net.minecraft.entity.LivingEntity)player.getServerWorld().getEntity(this.boltTarget)).getHealth();
+         bolt.use(player.getServerWorld(), player, Hand.MAIN_HAND);
+         this.check("the Thunderbolt stays in your hand after throwing", player.getMainHandStack().isOf(ModItems.THUNDERBOLT) && player.getMainHandStack().getCount() == 1);
+         this.check("the Thunderbolt recharges after a throw", player.getItemCooldownManager().isCoolingDown(player.getMainHandStack()));
+         long flying = player.getServerWorld().getEntitiesByType(com.greekgods.mod.registry.ModEntities.THUNDERBOLT, e -> true).size();
+         this.check("throwing the Thunderbolt launches a bolt", flying == 1, flying);
+      });
+      ctx.waitTicks(10);
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         net.minecraft.entity.LivingEntity zombie = (net.minecraft.entity.LivingEntity)player.getServerWorld().getEntity(this.boltTarget);
+         float dealt = zombie == null ? 0.0F : this.boltHealth - zombie.getHealth();
+         this.check("the Thunderbolt hits for heavy damage", zombie == null || dealt >= 10.0F, dealt);
+         this.check("the Thunderbolt charges its target", zombie == null || zombie.hasStatusEffect(ModEffects.CHARGED));
+         this.check("the bolt is gone after hitting (it can't be picked up)",
+            player.getServerWorld().getEntitiesByType(com.greekgods.mod.registry.ModEntities.THUNDERBOLT, e -> true).isEmpty());
+         if (zombie != null) {
+            zombie.discard();
+         }
+      });
+      ctx.waitTicks(45);
+      sp.getServer().runOnServer(server -> {
+         ServerPlayerEntity player = player(server);
+         this.check("the Thunderbolt is ready again after 2 s", !player.getItemCooldownManager().isCoolingDown(player.getMainHandStack()));
+         player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+      });
+   }
+
+   private java.util.UUID boltTarget;
+   private float boltHealth;
+
+   /** Only when REI (Roughly Enough Items) is installed: our tabs and pages are registered. */
+   private void reiChecks(ClientGameTestContext ctx) {
+      if (!FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) {
+         System.out.println("[GreekGodsTest] REI not installed in this run; REI checks skipped (run with -PwithRei)");
+         return;
+      }
+
+      for (int i = 0; i < 40 && ReiProbe.alloyDisplays() == 0; i++) {
+         ctx.waitTicks(10);
+      }
+
+      this.check("REI: Alloy Forge tab is registered", ReiProbe.hasAlloyCategory());
+      this.check("REI: all 6 Alloy Forge recipes are shown", ReiProbe.alloyDisplays() == 6, ReiProbe.alloyDisplays());
+      this.check("REI: Ichor Forging shows in the Smithing tab", ReiProbe.ichorForgingDisplays() > 10, ReiProbe.ichorForgingDisplays());
+      this.check("REI: poisons show in the Brewing tab", ReiProbe.poisonBrewingDisplays() >= 5, ReiProbe.poisonBrewingDisplays());
+      this.check("REI: Aqua Fortis has an information page", ReiProbe.hasInfoFor(new ItemStack(ModItems.AQUA_FORTIS)));
+   }
+
    private void v12Checks(MinecraftServer server) {
       ServerPlayerEntity player = player(server);
       ServerWorld world = player.getServerWorld();
@@ -663,14 +938,13 @@ public class GreekGodsClientGameTest implements FabricClientGameTest {
       // Golden Apple Leaves
       BlockState ripe = DemeterBlocks.GOLDEN_APPLE_LEAVES.getDefaultState().with(GoldenAppleLeavesBlock.AGE, GoldenAppleLeavesBlock.RIPE);
       List<ItemStack> leafDrops = Block.getDroppedStacks(ripe, world, base, null);
-      this.check("a ripe Golden Apple leaf always drops a Golden Apple", leafDrops.stream().anyMatch(s -> s.isOf(Items.GOLDEN_APPLE)), leafDrops);
       int apples = 0;
       BlockState young = DemeterBlocks.GOLDEN_APPLE_LEAVES.getDefaultState();
       for (int i = 0; i < 2000; i++) {
          apples += Block.getDroppedStacks(young, world, base, null).stream().filter(s -> s.isOf(Items.GOLDEN_APPLE)).count();
       }
 
-      this.check("unripe leaves sometimes drop a Golden Apple (about 2%)", apples > 10 && apples < 100, apples + " in 2000");
+      this.check("leaves drop a Golden Apple only as often as oak drops apples (about 0.5%)", apples < 30, apples + " in 2000");
       world.setBlockState(base.up(2), young, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
       world.getBlockState(base.up(2)).randomTick(world, base.up(2), world.random);
       this.check("Golden Apple Leaves away from logs decay", world.getBlockState(base.up(2)).isAir(), world.getBlockState(base.up(2)));

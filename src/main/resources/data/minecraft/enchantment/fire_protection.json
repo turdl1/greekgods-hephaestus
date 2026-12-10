@@ -6,7 +6,7 @@
   "max_level": 4,
   "min_cost": { "base": 1, "per_level_above_first": 7 },
   "max_cost": { "base": 51, "per_level_above_first": 7 },
-  "anvil_cost": 1,
+  "anvil_cost": 2,
   "slots": ["armor"],
   "effects": { "minecraft:attributes": [ { "id": "minecraft:enchantment.fire_protection", "attribute": "minecraft:burning_time", "operation": "add_multiplied_base", "amount": { "type": "minecraft:linear", "base": -0.15, "per_level_above_first": -0.15 } } ] }
 }

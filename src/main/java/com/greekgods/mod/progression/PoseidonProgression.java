@@ -40,7 +40,7 @@ public final class PoseidonProgression {
          .require(Items.NAUTILUS_SHELL, 12).require(Items.PRISMARINE_SHARD, 2).require(Items.SCULK, 16).require(Items.DIAMOND, 16).require(Items.EMERALD, 80).require(ModItems.ICHOR, 4)
          .standardXp()
          .divineShards(ModItems.DIVINE_SHARD_POSEIDON, 5,
-            "Smithing Table: Ichor Forging Template + diamond armor piece / Trident + Divine Shard of Poseidon. Each piece makes you swim faster. Full set (Tideborn): Water Breathing and Dolphin's Grace in water. The Divine Trident hits harder when thrown.")
+            "Smithing Table: Ichor Forging Template + diamond armor piece / Trident + Divine Shard of Poseidon. Each piece makes you swim faster. Full set (Tideborn): a wave hurls back whoever hits you up close; in water or rain you get Dolphin's Grace, Regeneration and Resistance. The Divine Trident hits harder when thrown.")
          .build());
       GodProgression.add(BlessingEntry.builder(G, 10, "poseidon_final_ascension", "Final Ascension")
          .require(Items.HEART_OF_THE_SEA, 1).require(Items.NAUTILUS_SHELL, 16).require(Items.GLOW_INK_SAC, 6).require(Items.EMERALD, 128).require(ModItems.ICHOR, 8)

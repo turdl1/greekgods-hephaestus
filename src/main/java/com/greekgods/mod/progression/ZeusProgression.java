@@ -41,8 +41,8 @@ public final class ZeusProgression {
       GodProgression.add(BlessingEntry.builder(G, 9, "zeus_divine_equipment", "Divine Equipment")
          .require(ModItems.MONSTER_ESSENCE, 96).require(Items.BLAZE_ROD, 24).require(Items.GUNPOWDER, 32).require(Items.DIAMOND, 16).require(ModItems.ICHOR, 4)
          .standardXp()
-         .divineShards(ModItems.DIVINE_SHARD_ZEUS, 4,
-            "Smithing Table: Ichor Forging Template + bronze armor piece + Divine Shard of Zeus. Each piece has a 5% chance to shock whoever hits you. Full set (Stormborn): lightning can't hurt you, and you are faster in thunderstorms.")
+         .divineShards(ModItems.DIVINE_SHARD_ZEUS, 5,
+            "Smithing Table: Ichor Forging Template + bronze armor piece / lightning rod + Divine Shard of Zeus. Each piece has a 5% chance to shock whoever hits you. Full set (Stormborn): every attacker is shocked and Charged; in rain you get Speed II and Strength; the Thunderbolt recharges twice as fast. Thunderbolt: Ichor Forging Template + Lightning Rod + Divine Shard of Zeus. Right-click hurls a very fast lightning bolt (12 damage, arcs to 3 nearby monsters); it never leaves your hand and recharges in 2 s.")
          .build());
       GodProgression.add(BlessingEntry.builder(G, 10, "zeus_final_ascension", "Final Ascension")
          .require(ModItems.MONSTER_ESSENCE, 128).require(Items.BLAZE_ROD, 32).require(Items.NAUTILUS_SHELL, 4)

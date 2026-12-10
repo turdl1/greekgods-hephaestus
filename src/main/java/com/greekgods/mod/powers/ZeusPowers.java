@@ -77,25 +77,31 @@ public final class ZeusPowers {
             }
          }
 
-         // Zeus Divine armor: each piece has a 5% chance to shock whoever hits you.
-         if (entity instanceof ServerPlayerEntity wearer && source.getAttacker() instanceof LivingEntity attacker && attacker != wearer) {
+         // Zeus Divine armor: each piece has a 5% chance to shock whoever hits you. The full set (Stormborn) shocks every
+         // attacker for more and leaves it Charged.
+         if (entity instanceof ServerPlayerEntity wearer && source.getAttacker() instanceof LivingEntity attacker && attacker != wearer && attacker.isAlive()) {
             int pieces = RepairableArmorItem.countPieces(wearer, MaterialSystem.ZEUS_DIVINE_ARMOR);
-            if (pieces > 0 && world.random.nextFloat() < 0.05F * pieces) {
+            boolean stormborn = stormborn(wearer, PlayerProgressionSync.get(wearer));
+            if (stormborn || pieces > 0 && world.random.nextFloat() < 0.05F * pieces) {
                DISCHARGING.set(true);
                try {
-                  attacker.damage(world, lightning(world, wearer), 3.0F);
+                  attacker.damage(world, lightning(world, wearer), stormborn ? 5.0F : 3.0F);
                   sparks(world, wearer.getPos().add(0, 1, 0), attacker.getPos().add(0, attacker.getHeight() / 2, 0));
+                  if (stormborn) {
+                     attacker.addStatusEffect(new StatusEffectInstance(ModEffects.CHARGED, 200, 0), wearer);
+                     world.playSound(null, attacker.getBlockPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, SoundCategory.PLAYERS, 0.5F, 1.9F);
+                  }
                } finally {
                   DISCHARGING.set(false);
                }
             }
          }
       });
-      // Grounded (Level 3) and the full Zeus Divine set: immune to lightning.
+      // Grounded (Level 3): immune to lightning.
       ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
          if (entity instanceof ServerPlayerEntity player && source.isIn(DamageTypeTags.IS_LIGHTNING)) {
             GodPlayerData data = PlayerProgressionSync.get(player);
-            if (data.hasFlag("zeus:grounded") || stormborn(player, data)) {
+            if (data.hasFlag("zeus:grounded")) {
                player.extinguish();
                return false;
             }
@@ -106,8 +112,9 @@ public final class ZeusPowers {
       ServerTickEvents.END_SERVER_TICK.register(server -> {
          if (server.getTicks() % 20 == 0) {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-               if (player.getWorld().isThundering() && stormborn(player, PlayerProgressionSync.get(player))) {
-                  player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 0, true, false, true));
+               if (rainingOn(player) && stormborn(player, PlayerProgressionSync.get(player))) {
+                  player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 1, true, false, true));
+                  player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 0, true, false, true));
                }
             }
          }
@@ -188,6 +195,56 @@ public final class ZeusPowers {
          bolt.setCosmetic(true);
          bolt.refreshPositionAfterTeleport(pos.x, pos.y, pos.z);
          world.spawnEntity(bolt);
+      }
+   }
+
+   // ---------------------------------------------------------------- Zeus' Thunderbolt
+
+   public static final float THUNDERBOLT_DAMAGE = 12.0F;
+   public static final float THUNDERBOLT_STORM_BONUS = 4.0F;
+   public static final float THUNDERBOLT_ARC_DAMAGE = 5.0F;
+
+   /** A thrown Thunderbolt hits {@code target}: heavy lightning damage, the target is Charged, and arcs jump to up to 3 nearby hostiles. */
+   public static void thunderboltHit(ServerWorld world, Entity bolt, @org.jetbrains.annotations.Nullable Entity owner, LivingEntity target) {
+      Entity attacker = owner != null ? owner : bolt;
+      float damage = THUNDERBOLT_DAMAGE + (rainingOn(target) ? THUNDERBOLT_STORM_BONUS : 0.0F);
+      Vec3d center = target.getPos().add(0, target.getHeight() / 2, 0);
+      target.damage(world, world.getDamageSources().create(DamageTypes.LIGHTNING_BOLT, bolt, attacker), damage);
+      target.addStatusEffect(new StatusEffectInstance(ModEffects.CHARGED, 200, 0));
+      world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y, center.z, 40, 0.5, 0.6, 0.5, 0.5);
+      world.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, SoundCategory.PLAYERS, 1.0F, 1.4F);
+      if (world.isThundering() && world.isSkyVisible(target.getBlockPos())) {
+         bolt(world, target.getPos());
+      }
+
+      DISCHARGING.set(true);
+      try {
+         List<LivingEntity> others = hostilesNear(world, center, 5.0, target);
+         others.remove(owner);
+         others.sort((a, b) -> Double.compare(a.squaredDistanceTo(center), b.squaredDistanceTo(center)));
+         for (int i = 0; i < others.size() && i < 3; i++) {
+            LivingEntity other = others.get(i);
+            other.timeUntilRegen = 0;
+            other.damage(world, lightning(world, attacker), THUNDERBOLT_ARC_DAMAGE);
+            sparks(world, center, other.getPos().add(0, other.getHeight() / 2, 0));
+         }
+      } finally {
+         DISCHARGING.set(false);
+      }
+   }
+
+   /** A thrown Thunderbolt hits a block: a small burst that shocks hostile mobs within 2.5 blocks. */
+   public static void thunderboltBurst(ServerWorld world, Entity bolt, @org.jetbrains.annotations.Nullable Entity owner, Vec3d at) {
+      world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.4);
+      world.playSound(null, BlockPos.ofFloored(at), SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, SoundCategory.PLAYERS, 0.7F, 1.7F);
+      DISCHARGING.set(true);
+      try {
+         for (LivingEntity other : hostilesNear(world, at, 2.5, owner)) {
+            other.damage(world, lightning(world, owner != null ? owner : bolt), 4.0F);
+            sparks(world, at, other.getPos().add(0, other.getHeight() / 2, 0));
+         }
+      } finally {
+         DISCHARGING.set(false);
       }
    }
 

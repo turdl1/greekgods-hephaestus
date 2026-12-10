@@ -3,7 +3,7 @@
   "id": "greekgods",
   "version": "${version}",
   "name": "Greek Gods",
-  "description": "Greek Gods 1.2: serve Hephaestus, Athena, Demeter, Hermes, Zeus, Dionysus, Poseidon and Hades through ten altar levels each, swear a vow, earn divine equipment and powers.",
+  "description": "Greek Gods 1.4: serve Hephaestus, Athena, Demeter, Hermes, Zeus, Dionysus, Poseidon and Hades through ten altar levels each, swear a vow, earn divine equipment and powers.",
   "authors": ["you"],
   "contact": {},
   "license": "MIT",
@@ -11,7 +11,9 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.greekgods.mod.GreekGodsMod"],
-    "client": ["com.greekgods.mod.client.GreekGodsModClient"]
+    "client": ["com.greekgods.mod.client.GreekGodsModClient"],
+    "rei_common": ["com.greekgods.mod.compat.rei.GreekGodsReiCommon"],
+    "rei_client": ["com.greekgods.mod.compat.rei.GreekGodsReiClient"]
   },
   "mixins": ["greekgods.mixins.json"],
   "accessWidener": "greekgods.accesswidener",
@@ -20,5 +22,8 @@
     "minecraft": "~1.21.4",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "roughlyenoughitems": "*"
   }
 }

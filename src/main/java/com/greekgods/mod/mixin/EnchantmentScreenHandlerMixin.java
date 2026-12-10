@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The Enchanting Table follows Athena's rules: only the 1.1 enchantments, ranks and enchantment count capped by Athena level. */
 @Mixin(EnchantmentScreenHandler.class)
-public abstract class EnchantmentScreenHandlerMixin {
+public abstract class EnchantmentScreenHandlerMixin implements com.greekgods.mod.enchant.EnchantCosts.TableHooks {
    @Unique
    private ServerPlayerEntity greekgods$player;
 
@@ -50,6 +50,29 @@ public abstract class EnchantmentScreenHandlerMixin {
 
       GodPlayerData data = PlayerProgressionSync.get(this.greekgods$player);
       return candidates.filter(entry -> AthenaEnchanting.isUnlocked(data, entry));
+   }
+
+   /** The levels this slot really costs (see EnchantCosts), from the enchantment shown on it. */
+   @Unique
+   private int greekgods$cost(net.minecraft.entity.player.PlayerEntity player, int slot) {
+      net.minecraft.screen.EnchantmentScreenHandler self = (net.minecraft.screen.EnchantmentScreenHandler)(Object)this;
+      RegistryEntry<Enchantment> clue = player.getWorld().getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT)
+         .getEntry(self.enchantmentId[slot]).map(entry -> (RegistryEntry<Enchantment>)entry).orElse(null);
+      return com.greekgods.mod.enchant.EnchantCosts.tableCost(slot, clue);
+   }
+
+   /** Enchanting costs more levels than in vanilla; refuse when the player can't pay. */
+   @Inject(method = "onButtonClick", at = @At("HEAD"), cancellable = true)
+   private void greekgods$canAfford(net.minecraft.entity.player.PlayerEntity player, int id, CallbackInfoReturnable<Boolean> cir) {
+      if (id >= 0 && id < 3 && !player.getAbilities().creativeMode && player.experienceLevel < this.greekgods$cost(player, id)) {
+         cir.setReturnValue(false);
+      }
+   }
+
+   /** Called from PlayerEntityMixin when the table takes its levels. */
+   @Override
+   public int greekgods$levelsFor(net.minecraft.entity.player.PlayerEntity player, int vanillaLevels) {
+      return this.greekgods$cost(player, Math.max(0, Math.min(2, vanillaLevels - 1)));
    }
 
    @Inject(method = "generateEnchantments", at = @At("RETURN"))

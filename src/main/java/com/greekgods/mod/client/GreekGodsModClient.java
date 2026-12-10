@@ -59,7 +59,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class GreekGodsModClient implements ClientModInitializer {
    public static final String VERSION_LABEL = "Greek Gods v" + net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("greekgods")
-      .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("1.3.0");
+      .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("1.4.0");
    private static final int TOOLTIP_WIDTH = 220;
    private static KeyBinding vowPowerKey;
    private static KeyBinding boundPowerKey;
@@ -71,6 +71,9 @@ public class GreekGodsModClient implements ClientModInitializer {
          (item, type) -> net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
             type, context -> new com.greekgods.mod.client.render.SpearEntityRenderer(context, item)
          )
+      );
+      net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
+         com.greekgods.mod.registry.ModEntities.THUNDERBOLT, context -> new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(context, 1.5F, true)
       );
       HandledScreens.register(ModScreenHandlers.GOD_ALTAR_SCREEN_HANDLER, GodAltarScreen::new);
       HandledScreens.register(ModScreenHandlers.ALLOY_FORGE_SCREEN_HANDLER, AlloyForgeScreen::new);
@@ -157,11 +160,11 @@ public class GreekGodsModClient implements ClientModInitializer {
       HermesMovement.tick(client);
    }
 
-   /** Powers shown in the inventory: every unlocked power you can use or that has a cooldown. */
+   /** Powers shown in the inventory: every unlocked power you use with a button or key (passives, even ones with a cooldown, are not shown). */
    private static List<Powers.Power> shownPowers() {
       List<Powers.Power> list = new ArrayList<>();
       for (Powers.Power power : Powers.ALL.values()) {
-         if ((power.active() || power.hasCooldown()) && ClientGodData.has(power)) {
+         if (power.active() && ClientGodData.has(power)) {
             list.add(power);
          }
       }

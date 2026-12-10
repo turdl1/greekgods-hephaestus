@@ -81,6 +81,14 @@ public abstract class TridentEntityMixin implements EnchantmentEffects.TridentHo
       }
    }
 
+   /** Thrown divine spears (Bident, Divine Trident, spears) are valuable: they never despawn while stuck in the ground. */
+   @Inject(method = "age", at = @At("HEAD"), cancellable = true)
+   private void greekgods$spearsNeverDespawn(CallbackInfo ci) {
+      if (com.greekgods.mod.registry.ModEntities.spearFor(((TridentEntity)(Object)this).getItemStack()) != null) {
+         ci.cancel();
+      }
+   }
+
    @Override
    public boolean greekgods$isLoyaltyCharged() {
       return this.greekgods$charged;

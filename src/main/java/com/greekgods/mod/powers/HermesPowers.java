@@ -120,7 +120,7 @@ public final class HermesPowers {
       }
 
       EntityAttributeModifier current = speed.getModifier(MOMENTUM_ID);
-      double wanted = 0.06 * stacks;
+      double wanted = 0.04 * stacks;
       if (current == null ? wanted > 0.0 : current.value() != wanted) {
          speed.removeModifier(MOMENTUM_ID);
          if (wanted > 0.0) {

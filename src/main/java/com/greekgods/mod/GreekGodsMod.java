@@ -65,6 +65,7 @@ public class GreekGodsMod implements ModInitializer {
       com.greekgods.mod.powers.DionysusPowers.register();
       com.greekgods.mod.powers.PoseidonPowers.register();
       com.greekgods.mod.powers.HadesPowers.register();
+      com.greekgods.mod.powers.SetBonuses.register();
       com.greekgods.mod.powers.Seasons.register();
       EnchantmentEffects.register();
       com.greekgods.mod.util.DamageNumbers.register();

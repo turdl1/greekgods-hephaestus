@@ -44,7 +44,7 @@ public final class HermesProgression {
          .requireAny("Any Idol", 1, ModIdols.all()).require(Items.EMERALD, 160).require(Items.DIAMOND, 16).require(ModItems.ICHOR, 4)
          .standardXp()
          .divineShards(ModItems.DIVINE_SHARD_HERMES, 4,
-            "Smithing Table: Ichor Forging Template + electrum armor piece + Divine Shard of Hermes. Each piece makes you 3% faster. Full set (Talaria): no fall damage.")
+            "Smithing Table: Ichor Forging Template + electrum armor piece + Divine Shard of Hermes. Each piece makes you 3% faster. Full set (Talaria): no fall damage, and a 20% chance to dodge any attack completely (with a burst of speed).")
          .build());
       GodProgression.add(BlessingEntry.builder(G, 10, "hermes_final_ascension", "Final Ascension")
          .requireAny("Any Idol", 1, ModIdols.all()).require(Items.EMERALD, 256).require(Items.ENDER_PEARL, 16).require(ModItems.ICHOR, 8)

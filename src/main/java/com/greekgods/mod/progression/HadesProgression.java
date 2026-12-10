@@ -41,7 +41,7 @@ public final class HadesProgression {
          .require(Items.WITHER_SKELETON_SKULL, 2).require(Items.NETHERITE_SCRAP, 4).require(Items.DIAMOND, 16).require(ModItems.MONSTER_ESSENCE, 48).require(Items.EMERALD, 80).require(ModItems.ICHOR, 4)
          .standardXp()
          .divineShards(ModItems.DIVINE_SHARD_HADES, 5,
-            "Smithing Table: Ichor Forging Template + netherite armor piece / netherite sword + Divine Shard of Hades. The Helm of Darkness makes you invisible while sneaking. Each piece cuts fire damage by 10%. Full set (Lord of the Dead): undead stop hunting you. The Bident hits harder when thrown.")
+            "Smithing Table: Ichor Forging Template + netherite armor piece / netherite sword + Divine Shard of Hades. The Helm of Darkness makes you invisible while sneaking. Each piece cuts fire damage by 10%. Full set (Lord of the Dead): whoever hits you withers and you drain a heart from them; undead stop hunting you. The Bident hits harder when thrown.")
          .build());
       GodProgression.add(BlessingEntry.builder(G, 10, "hades_final_ascension", "Final Ascension")
          .require(Items.NETHER_STAR, 1).require(Items.SOUL_SOIL, 16).require(ModItems.MONSTER_ESSENCE, 64).require(Items.EMERALD, 128).require(ModItems.ICHOR, 8)

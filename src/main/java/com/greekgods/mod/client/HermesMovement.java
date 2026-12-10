@@ -13,12 +13,19 @@ import net.minecraft.util.math.Vec3d;
  * Client-side movement: double jumps (Riptide boots first, then Hermes), Wall Run, Air Dash and Quickstep.
  * <p>
  * A mid-air jump only fires on a fresh press of the jump key after it has been let go in the air, so the press that
- * leaves the ground can never trigger it.
+ * leaves the ground can never trigger it. A press while wall running, or just after letting go of a wall, is always a
+ * wall kick and never uses up the double jump.
  */
 public final class HermesMovement {
    /** Horizontal speed while wall running (sprinting on the ground is about 0.28). */
-   private static final double WALL_RUN_SPEED = 0.42;
-   private static final int WALL_RUN_MAX_TICKS = 50;
+   static final double WALL_RUN_SPEED = 0.30;
+   static final int WALL_RUN_MAX_TICKS = 50;
+   /** Ticks in the air before a wall can be grabbed, so brushing a wall while jumping past it does nothing. */
+   static final int MIN_AIR_TICKS = 4;
+   /** After a wall run ends, a jump press within this many ticks still kicks off that wall. */
+   static final int KICK_GRACE_TICKS = 6;
+   /** After a wall run ends, no new one can start for this many ticks. */
+   static final int REGRAB_TICKS = 10;
 
    private static boolean jumpWasDown;
    private static boolean sprintWasDown;
@@ -29,7 +36,12 @@ public final class HermesMovement {
    private static boolean airDashReady;
    private static int wallRunTicks;
    private static boolean wallRunning;
-   private static double lastSpeed;
+   private static int airTicks;
+   private static int regrabCooldown;
+   private static int kickGrace;
+   private static Vec3d lastWall;
+   /** The wall last run on this time in the air: the same wall can't be grabbed again until you land. */
+   private static Vec3d usedWall;
    private static boolean lastSprinting;
    private static Vec3d lastInput = Vec3d.ZERO;
    private static int quickstepCooldown;
@@ -52,6 +64,14 @@ public final class HermesMovement {
          quickstepCooldown--;
       }
 
+      if (regrabCooldown > 0) {
+         regrabCooldown--;
+      }
+
+      if (kickGrace > 0) {
+         kickGrace--;
+      }
+
       if (grounded) {
          riptideJumpReady = true;
          hermesJumpReady = true;
@@ -59,7 +79,11 @@ public final class HermesMovement {
          jumpArmed = false;
          wallRunTicks = 0;
          wallRunning = false;
+         airTicks = 0;
+         kickGrace = 0;
+         usedWall = null;
       } else if (free) {
+         airTicks++;
          if (!jumpDown) {
             jumpArmed = true;
          }
@@ -76,7 +100,11 @@ public final class HermesMovement {
             return;
          }
 
-         if (freshPress) {
+         if (freshPress && ascended && kickGrace > 0 && lastWall != null) {
+            // Just let go of a wall (for example by looking away from it): this press is the wall kick, not the double jump.
+            jumpArmed = false;
+            kick(player, lastWall);
+         } else if (freshPress) {
             // Riptide boots fire first; Hermes' double jump is a separate, further jump.
             if (riptideJumpReady && EnchantmentEffects.canDoubleJump(player)) {
                riptideJumpReady = false;
@@ -118,7 +146,6 @@ public final class HermesMovement {
       }
 
       lastInput = input;
-      lastSpeed = player.getVelocity().horizontalLength();
       lastSprinting = player.isSprinting();
       jumpWasDown = jumpDown;
       sprintWasDown = sprintDown;
@@ -131,36 +158,10 @@ public final class HermesMovement {
       Vec3d look = player.getRotationVector();
       Vec3d flatLook = new Vec3d(look.x, 0.0, look.z);
       flatLook = flatLook.lengthSquared() < 1.0E-4 ? Vec3d.ZERO : flatLook.normalize();
-      // Looking away from the wall (more than about 45 degrees off it) lets go.
-      boolean lookingAway = wall != null && flatLook.dotProduct(wall) > 0.7;
+      // Looking well away from the wall lets go.
+      boolean lookingAway = wall != null && flatLook.dotProduct(wall) > 0.75;
       if (wall == null || !forward || lookingAway) {
-         wallRunning = false;
-         return false;
-      }
-
-      if (!wallRunning) {
-         // A sprint (or any real run-up) is enough to start.
-         boolean runUp = lastSprinting || player.isSprinting() || lastSpeed > 0.12;
-         if (!runUp || wallRunTicks >= WALL_RUN_MAX_TICKS) {
-            return false;
-         }
-
-         wallRunning = true;
-         ClientPlayNetworking.send(new ModNetworking.HermesMovePayload(HermesPowers.MOVE_WALL_RUN));
-      }
-
-      wallRunTicks++;
-      if (jumpPressed) {
-         // Kick off the wall.
-         wallRunning = false;
-         hermesJumpReady = true;
-         riptideJumpReady = true;
-         player.setVelocity(wall.x * 0.45 + look.x * 0.35, 0.55, wall.z * 0.45 + look.z * 0.35);
-         return true;
-      }
-
-      if (wallRunTicks > WALL_RUN_MAX_TICKS) {
-         wallRunning = false;
+         stop();
          return false;
       }
 
@@ -169,13 +170,67 @@ public final class HermesMovement {
          along = along.multiply(-1.0);
       }
 
+      if (!wallRunning) {
+         Vec3d velocity = player.getVelocity();
+         // Only a real sprint-jump that carries you along the wall starts a run: not touching a wall, jumping
+         // straight at it, or standing next to it and hopping.
+         boolean sprinting = lastSprinting || player.isSprinting();
+         boolean movingAlong = Math.abs(velocity.x * along.x + velocity.z * along.z) > 0.12;
+         boolean facingAlong = flatLook.dotProduct(wall) > -0.85;
+         boolean sameWall = usedWall != null && usedWall.equals(wall);
+         if (!sprinting || !movingAlong || !facingAlong || sameWall || airTicks < MIN_AIR_TICKS || regrabCooldown > 0 || wallRunTicks >= WALL_RUN_MAX_TICKS) {
+            return false;
+         }
+
+         wallRunning = true;
+         lastWall = wall;
+         usedWall = wall;
+         // Starting a wall run gives back the double jump and the air dash.
+         hermesJumpReady = true;
+         riptideJumpReady = true;
+         airDashReady = true;
+         ClientPlayNetworking.send(new ModNetworking.HermesMovePayload(HermesPowers.MOVE_WALL_RUN));
+      }
+
+      wallRunTicks++;
+      lastWall = wall;
+      if (jumpPressed) {
+         kick(player, wall);
+         return true;
+      }
+
+      if (wallRunTicks > WALL_RUN_MAX_TICKS) {
+         stop();
+         return false;
+      }
+
       double fall = Math.min(player.getVelocity().y, 0.0);
-      double lift = wallRunTicks < 6 ? 0.08 : Math.max(fall, -0.06);
+      double lift = wallRunTicks < 6 ? 0.06 : Math.max(fall, -0.06);
       player.setVelocity(along.x * WALL_RUN_SPEED - wall.x * 0.05, lift, along.z * WALL_RUN_SPEED - wall.z * 0.05);
       player.setSprinting(true);
       player.fallDistance = 0.0F;
-      lastSpeed = WALL_RUN_SPEED;
       return true;
+   }
+
+   /** Ends a wall run (if one was going): the wall can still be kicked off for a moment. */
+   private static void stop() {
+      if (wallRunning) {
+         wallRunning = false;
+         kickGrace = KICK_GRACE_TICKS;
+         regrabCooldown = REGRAB_TICKS;
+      }
+   }
+
+   /** Jump off a wall. This is its own jump: the double jump stays available afterwards. */
+   private static void kick(ClientPlayerEntity player, Vec3d wall) {
+      Vec3d look = player.getRotationVector();
+      wallRunning = false;
+      kickGrace = 0;
+      regrabCooldown = REGRAB_TICKS;
+      hermesJumpReady = true;
+      riptideJumpReady = true;
+      player.setVelocity(wall.x * 0.45 + look.x * 0.3, 0.55, wall.z * 0.45 + look.z * 0.3);
+      player.fallDistance = 0.0F;
    }
 
    /** The direction pointing away from a wall the player is touching, or null. */

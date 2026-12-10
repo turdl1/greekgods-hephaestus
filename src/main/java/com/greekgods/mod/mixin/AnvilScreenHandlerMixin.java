@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Athena's anvil: no "Too Expensive" (cost capped at 30 levels, halved with Mastery), no prior-work penalty, ranks and
- * enchantment count capped by Athena level, +2 levels per enchantment already on the item, and repairing
+ * enchantment count capped by Athena level, +3 levels per enchantment already on the item, +2 per rank of a damage enchantment, and repairing
  * anything with its repair material costs no XP.
  */
 @Mixin(AnvilScreenHandler.class)
@@ -129,7 +129,14 @@ public abstract class AnvilScreenHandlerMixin extends ForgingScreenHandler {
       output.set(DataComponentTypes.REPAIR_COST, 0);
       int cost = this.greekgods$cap(this.levelCost.get());
       if (addsEnchantments) {
-         cost += 2 * before.getSize(); // each enchantment already on the item makes the next one dearer
+         // Each enchantment already on the item makes the next one dearer, and damage enchantments cost extra per rank added.
+         cost += com.greekgods.mod.enchant.EnchantCosts.ANVIL_PER_EXISTING * before.getSize();
+         for (Object2IntMap.Entry<RegistryEntry<Enchantment>> entry : after.getEnchantmentEntries()) {
+            int gained = entry.getIntValue() - before.getLevel(entry.getKey());
+            if (gained > 0 && com.greekgods.mod.enchant.EnchantCosts.isDamage(entry.getKey())) {
+               cost += com.greekgods.mod.enchant.EnchantCosts.ANVIL_PER_DAMAGE_RANK * gained;
+            }
+         }
       }
 
       // Never reach 40, which the client shows as "Too Expensive!": the cost is always shown and checked like vanilla.

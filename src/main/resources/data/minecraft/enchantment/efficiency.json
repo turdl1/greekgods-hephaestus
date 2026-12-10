@@ -6,7 +6,7 @@
   "max_level": 5,
   "min_cost": { "base": 1, "per_level_above_first": 7 },
   "max_cost": { "base": 51, "per_level_above_first": 7 },
-  "anvil_cost": 1,
+  "anvil_cost": 2,
   "slots": ["mainhand"],
   "effects": { "minecraft:attributes": [ { "id": "minecraft:enchantment.efficiency", "attribute": "minecraft:block_break_speed", "operation": "add_multiplied_base", "amount": { "type": "minecraft:linear", "base": 0.1, "per_level_above_first": 0.1 } } ] }
 }

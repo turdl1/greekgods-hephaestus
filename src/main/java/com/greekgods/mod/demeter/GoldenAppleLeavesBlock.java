@@ -20,14 +20,16 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 /**
- * Leaves of the Golden Apple Tree. They decay like oak leaves and drop Golden Apples the way oak leaves drop apples
- * (always one when the leaf is ripe). They ripen through ages 0-3 on random ticks, and a ripe leaf can be picked by
- * right-clicking it.
+ * Leaves of the Golden Apple Tree. They decay like oak leaves and drop Golden Apples exactly as rarely as oak leaves drop
+ * apples (ripeness does not change that). They ripen slowly through ages 0-3 on random ticks, and a ripe leaf can be
+ * picked by right-clicking it.
  */
 public class GoldenAppleLeavesBlock extends LeavesBlock {
    public static final MapCodec<GoldenAppleLeavesBlock> CODEC = createCodec(GoldenAppleLeavesBlock::new);
    public static final IntProperty AGE = Properties.AGE_3;
    public static final int RIPE = 3;
+   /** One in this many random ticks moves a leaf one ripeness stage on. */
+   public static final int RIPEN_CHANCE = 35;
 
    public GoldenAppleLeavesBlock(Settings settings) {
       super(settings);
@@ -60,7 +62,8 @@ public class GoldenAppleLeavesBlock extends LeavesBlock {
          }
       }
 
-      if (state.get(AGE) < RIPE && random.nextInt(5) == 0) {
+      // About 2 hours of game time per leaf on average (a random tick reaches a block every ~68 s).
+      if (state.get(AGE) < RIPE && random.nextInt(RIPEN_CHANCE) == 0) {
          world.setBlockState(pos, state.with(AGE, state.get(AGE) + 1), Block.NOTIFY_LISTENERS);
       }
    }

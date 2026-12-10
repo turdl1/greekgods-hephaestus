@@ -26,6 +26,17 @@ public final class ModEntities {
    public static final EntityType<TridentEntity> DIVINE_TRIDENT = spear("divine_trident", ModItems.DIVINE_TRIDENT);
    public static final EntityType<TridentEntity> BIDENT = spear("bident", ModItems.BIDENT);
 
+   public static final EntityType<com.greekgods.mod.zeus.ThunderboltEntity> THUNDERBOLT = Registry.register(
+      Registries.ENTITY_TYPE,
+      RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of("greekgods", "thunderbolt")),
+      EntityType.Builder.<com.greekgods.mod.zeus.ThunderboltEntity>create(com.greekgods.mod.zeus.ThunderboltEntity::new, SpawnGroup.MISC)
+         .dropsNothing()
+         .dimensions(0.3F, 0.3F)
+         .maxTrackingRange(8)
+         .trackingTickInterval(5)
+         .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of("greekgods", "thunderbolt")))
+   );
+
    private ModEntities() {
    }
 

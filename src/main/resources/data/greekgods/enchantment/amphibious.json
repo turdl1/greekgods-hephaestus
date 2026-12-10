@@ -6,7 +6,7 @@
   "max_level": 3,
   "min_cost": { "base": 1, "per_level_above_first": 7 },
   "max_cost": { "base": 51, "per_level_above_first": 7 },
-  "anvil_cost": 2,
+  "anvil_cost": 4,
   "slots": ["head"],
   "effects": { "minecraft:attributes": [
     { "id": "greekgods:enchantment.amphibious.oxygen", "attribute": "minecraft:oxygen_bonus", "operation": "add_value", "amount": { "type": "minecraft:linear", "base": 1.0, "per_level_above_first": 1.0 } },

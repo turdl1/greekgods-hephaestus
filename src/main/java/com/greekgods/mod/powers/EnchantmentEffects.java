@@ -190,6 +190,7 @@ public final class EnchantmentEffects {
    // Outgoing damage (LivingEntity.damage HEAD): thrown tridents/spears, Piercing chain, Smite weakening
 
    public static float modifyIncomingRaw(LivingEntity victim, DamageSource source, float amount) {
+      amount = SetBonuses.exposedBonus(victim, source, amount);
       Entity direct = source.getSource();
       if (direct instanceof TridentHooks trident) {
          ItemStack stack = ((PersistentProjectileEntity)direct).getItemStack();

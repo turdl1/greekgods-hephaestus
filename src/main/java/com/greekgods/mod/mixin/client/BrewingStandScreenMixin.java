@@ -29,11 +29,7 @@ public abstract class BrewingStandScreenMixin extends HandledScreen<BrewingStand
       context.fill(x, y, x + 18, y + 18, 0xFF373737);
       context.fill(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
       context.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
-      Slot slot = this.handler.slots.size() > 41 ? this.handler.slots.get(41) : null;
-      if (slot != null && !slot.hasStack()) {
-         context.drawItem(new ItemStack(Items.GLASS_BOTTLE), x + 1, y + 1);
-         context.fill(x + 1, y + 1, x + 17, y + 17, 0xAA8B8B8B);
-      }
+      // The slot starts empty: it only works with a Glass Bottle you put in yourself (no ghost bottle is drawn).
    }
 
    @Inject(method = "render", at = @At("TAIL"))
@@ -42,7 +38,7 @@ public abstract class BrewingStandScreenMixin extends HandledScreen<BrewingStand
       int y = this.y + BrewingStandHooks.BYPRODUCT_Y;
       Slot slot = this.handler.slots.size() > 41 ? this.handler.slots.get(41) : null;
       if (slot != null && !slot.hasStack() && this.handler.getCursorStack().isEmpty() && mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
-         context.drawTooltip(this.textRenderer, Text.literal("Byproduct: a Glass Bottle here fills with Aqua Fortis when a brew finishes"), mouseX, mouseY);
+         context.drawTooltip(this.textRenderer, java.util.List.of(Text.literal("Byproduct slot (empty)"), Text.literal("Put a Glass Bottle here before brewing:").formatted(net.minecraft.util.Formatting.GRAY), Text.literal("it fills with Aqua Fortis when the brew finishes.").formatted(net.minecraft.util.Formatting.GRAY)), mouseX, mouseY);
       }
    }
 }

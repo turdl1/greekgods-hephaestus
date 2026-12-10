@@ -135,7 +135,7 @@ public final class AthenaProgression {
             .onRepeat((player, data) -> GodProgression.giveItems(player, ModItems.DIVINE_SHARD_ATHENA, 1))
             .describeReward("6 Divine Shards of Athena (4 armor, Divine Spear, Divine Aegis); repeats give 1 more")
             .describePower(
-               "Smithing Table: Ichor Forging Template + steel armor piece / Spear of Athena / Aegis + Divine Shard of Athena. Each piece cuts projectile damage by 5%. Full set (Last Stand): below 40% health you gain Resistance II and 4 absorption hearts for 8 s (60 s cooldown)."
+               "Smithing Table: Ichor Forging Template + steel armor piece / Spear of Athena / Aegis + Divine Shard of Athena. Each piece cuts projectile damage by 5%. Full set: whoever hits you is Exposed (glows, is weakened, and takes 30% more damage from you for 5 s). Last Stand: below 40% health you gain Resistance II, Strength and 4 absorption hearts for 8 s and throw back nearby monsters (45 s cooldown)."
             )
             .build()
       );

@@ -109,7 +109,7 @@ public final class DemeterProgression {
             .onFirstComplete((player, data) -> GodProgression.giveItems(player, DemeterBlocks.GOLDEN_APPLE_SAPLING_ITEM, 2))
             .describeReward("2 Golden Apple Saplings")
             .describePower(
-               "Golden Apple Saplings grow into trees whose leaves drop Golden Apples, the way oak leaves drop apples. Ripe leaves can also be picked by hand. More saplings: Oak Sapling + 4 Gold Blocks + 4 Golden Apples."
+               "Golden Apple Saplings can only be planted on Ichor-Infused Soil (break or trample Ichor Farmland to get it). They grow into trees whose leaves drop Golden Apples as rarely as oak leaves drop apples; slowly ripening leaves can also be picked by hand. More saplings: Oak Sapling + 4 Gold Blocks + 4 Golden Apples."
             )
             .repeatGift(Items.GOLDEN_APPLE, 1, "Golden Apple").build()
       );
@@ -120,7 +120,7 @@ public final class DemeterProgression {
          .require(Items.GOLDEN_APPLE, 8).require(Items.GOLDEN_CARROT, 32).require(Items.CAKE, 2).require(Items.DIAMOND, 16).require(Items.EMERALD, 80).require(ModItems.MONSTER_ESSENCE, 24).require(ModItems.ICHOR, 4)
          .standardXp()
          .divineShards(ModItems.DIVINE_SHARD_DEMETER, 5,
-            "Smithing Table: Ichor Forging Template + silver armor piece / silver hoe + Divine Shard of Demeter. Each piece slows hunger by 10%. Full set (Verdant): Regeneration while standing on grass, farmland or moss in daylight, and nearby crops grow faster. The Divine Sickle harvests and replants a 3x3 area of crops.")
+            "Smithing Table: Ichor Forging Template + silver armor piece / silver hoe + Divine Shard of Demeter. Each piece slows hunger by 10%. Full set (Verdant): whoever hits you is snared by roots (heavy Slowness for 3 s); Regeneration while standing on grass, farmland or moss in daylight, and nearby crops grow faster. The Divine Sickle harvests and replants a 3x3 area of crops.")
          .build());
       GodProgression.add(BlessingEntry.builder(G, 10, "demeter_final_ascension", "Final Ascension")
          .require(Items.GOLDEN_APPLE, 32).require(ModFoods.FABRIC, 64).require(Items.EMERALD, 128).require(ModItems.MONSTER_ESSENCE, 40).require(ModItems.ICHOR, 8)

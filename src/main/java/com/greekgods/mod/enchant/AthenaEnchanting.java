@@ -45,8 +45,8 @@ public final class AthenaEnchanting {
       "Sweeping attacks deal more damage, reach farther and hit more enemies.");
    public static final RegistryKey<Enchantment> BULWARK = add("greekgods", "bulwark", "Bulwark", 2, "Shields",
       "Reduces any damage that still gets through while you are actively blocking.");
-   public static final RegistryKey<Enchantment> POWER = add("minecraft", "power", "Power / Perfect Shot", 3, "Bows",
-      "A tick sounds the moment the bow is fully drawn: release right after it for a Perfect Shot with a large damage bonus. Holding longer (up to 3 s) gives a stronger normal shot. Bows only.");
+   public static final RegistryKey<Enchantment> POWER = add("minecraft", "power", "Power", 3, "Bows",
+      "A tick sounds the moment the bow is fully drawn: release right after it for a large damage bonus. Holding longer (up to 3 s) gives a stronger normal shot. Bows only.");
    public static final RegistryKey<Enchantment> SPLIT_SHOT = add("greekgods", "split_shot", "Split Shot", 3, "Bows, crossbows",
       "Fires extra arrows in a spread for the cost of one: 3 arrows at rank I, 5 at rank II. Only the middle arrow can be picked up.");
    public static final RegistryKey<Enchantment> PIERCING = add("minecraft", "piercing", "Piercing", 3, "Crossbows",

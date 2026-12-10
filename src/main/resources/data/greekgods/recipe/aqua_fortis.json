@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    "minecraft:glass_bottle",
-    "minecraft:iron_ingot",
-    "minecraft:spider_eye"
-  ],
-  "result": { "id": "greekgods:aqua_fortis", "count": 1 }
-}

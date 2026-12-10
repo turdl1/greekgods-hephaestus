@@ -52,7 +52,7 @@ public final class DionysusProgression {
          .require(Items.GHAST_TEAR, 8).require(Items.DIAMOND, 16).require(Items.EMERALD, 80).require(ModItems.ICHOR, 4)
          .standardXp()
          .divineShards(ModItems.DIVINE_SHARD_DIONYSUS, 4,
-            "Smithing Table: Ichor Forging Template + golden armor piece + Divine Shard of Dionysus. Each piece makes beneficial potions last 5% longer. Full set (Maenad): you can't get Poison, Nausea or Hunger.")
+            "Smithing Table: Ichor Forging Template + golden armor piece + Divine Shard of Dionysus. Each piece makes beneficial potions last 5% longer. Full set (Maenad): whoever hits you is struck by a random ailment (Slowness, Weakness, Poison or Mining Fatigue), and every kill sends you into a frenzy (Strength, Speed and Regeneration for 8 s).")
          .build());
       GodProgression.add(BlessingEntry.builder(G, 10, "dionysus_final_ascension", "Final Ascension")
          .require(Items.DRAGON_BREATH, 4).requireMatching(Items.POTION, 3, "Any Potion with an effect", REAL)

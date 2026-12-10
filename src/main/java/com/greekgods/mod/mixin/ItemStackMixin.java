@@ -87,7 +87,7 @@ public abstract class ItemStackMixin {
       if (clickType == net.minecraft.util.ClickType.RIGHT && com.greekgods.mod.brewing.Poisons.isDrinkablePoison(poison)
          && com.greekgods.mod.brewing.Poisons.isWeapon(slot.getStack())) {
          if (!player.getWorld().isClient) {
-            com.greekgods.mod.brewing.Poisons.coat(player, poison, slot.getStack());
+            com.greekgods.mod.brewing.Poisons.coat(player, poison, slot.getStack(), bottle -> player.currentScreenHandler.setCursorStack(bottle));
             slot.markDirty();
          }
 
@@ -104,7 +104,7 @@ public abstract class ItemStackMixin {
       if (clickType == net.minecraft.util.ClickType.RIGHT && com.greekgods.mod.brewing.Poisons.isDrinkablePoison(poison)
          && com.greekgods.mod.brewing.Poisons.isWeapon(cursor)) {
          if (!player.getWorld().isClient) {
-            com.greekgods.mod.brewing.Poisons.coat(player, poison, cursor);
+            com.greekgods.mod.brewing.Poisons.coat(player, poison, cursor, slot::setStack);
             slot.markDirty();
          }
 

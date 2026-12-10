@@ -6,7 +6,7 @@
   "max_level": 3,
   "min_cost": { "base": 1, "per_level_above_first": 7 },
   "max_cost": { "base": 51, "per_level_above_first": 7 },
-  "anvil_cost": 2,
+  "anvil_cost": 6,
   "slots": ["mainhand"],
   "effects": { "minecraft:knockback": [ { "effect": { "type": "minecraft:add", "value": { "type": "minecraft:linear", "base": 0.32, "per_level_above_first": 0.32 } } } ] }
 }

@@ -20,7 +20,10 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-/** Grows (random ticks or bone meal) into a Golden Apple Tree: an oak trunk crowned with Golden Apple Leaves. */
+/**
+ * Grows (random ticks or bone meal) into a Golden Apple Tree: an oak trunk crowned with Golden Apple Leaves.
+ * It can only be planted on Ichor-Infused Soil (or Ichor Farmland).
+ */
 public class GoldenAppleSaplingBlock extends PlantBlock implements Fertilizable {
    public static final MapCodec<GoldenAppleSaplingBlock> CODEC = createCodec(GoldenAppleSaplingBlock::new);
    public static final IntProperty STAGE = Properties.STAGE;
@@ -34,6 +37,11 @@ public class GoldenAppleSaplingBlock extends PlantBlock implements Fertilizable 
    @Override
    protected MapCodec<? extends PlantBlock> getCodec() {
       return CODEC;
+   }
+
+   @Override
+   protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
+      return floor.isOf(DemeterBlocks.ICHOR_SOIL) || floor.isOf(DemeterBlocks.ICHOR_FARMLAND);
    }
 
    @Override
@@ -81,7 +89,7 @@ public class GoldenAppleSaplingBlock extends PlantBlock implements Fertilizable 
 
                BlockPos leafPos = pos.add(dx, dy, dz);
                if (world.getBlockState(leafPos).isReplaceable() || world.getBlockState(leafPos).isIn(net.minecraft.registry.tag.BlockTags.LEAVES)) {
-                  world.setBlockState(leafPos, leaves.with(GoldenAppleLeavesBlock.AGE, random.nextInt(2)), Block.NOTIFY_ALL);
+                  world.setBlockState(leafPos, leaves.with(GoldenAppleLeavesBlock.AGE, 0), Block.NOTIFY_ALL);
                }
             }
          }

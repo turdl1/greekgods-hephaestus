@@ -133,8 +133,16 @@ public final class Poisons {
       useCharge(shooter, weapon, coating);
    }
 
-   /** Coats {@code weapon} with the poison in {@code poison}; returns true on success (the poison is used up). */
+   /** Coats {@code weapon} with the poison in {@code poison}; returns true on success (the poison is used up and its bottle given back). */
    public static boolean coat(PlayerEntity player, ItemStack poison, ItemStack weapon) {
+      return coat(player, poison, weapon, null);
+   }
+
+   /**
+    * Coats {@code weapon}. The empty Glass Bottle goes where the poison was ({@code putBottle}, when the poison stack is used up),
+    * like drinking a potion; otherwise into the inventory.
+    */
+   public static boolean coat(PlayerEntity player, ItemStack poison, ItemStack weapon, java.util.function.Consumer<ItemStack> putBottle) {
       RegistryEntry<Potion> potion = poisonOf(poison);
       if (potion == null || potion == STYX_WATER || !isWeapon(weapon)) {
          return false;
@@ -149,7 +157,9 @@ public final class Poisons {
       if (!player.getAbilities().creativeMode) {
          poison.decrement(1);
          ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-         if (!player.getInventory().insertStack(bottle)) {
+         if (poison.isEmpty() && putBottle != null) {
+            putBottle.accept(bottle);
+         } else if (!player.getInventory().insertStack(bottle)) {
             player.dropItem(bottle, false);
          }
       }
@@ -165,7 +175,7 @@ public final class Poisons {
    /** Using a poison bottle: coat the weapon in the other hand, or explain how poisons work. */
    public static boolean tryUse(PlayerEntity player, Hand hand, ItemStack poison) {
       Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
-      if (coat(player, poison, player.getStackInHand(other))) {
+      if (coat(player, poison, player.getStackInHand(other), bottle -> player.setStackInHand(hand, bottle))) {
          return true;
       }
 

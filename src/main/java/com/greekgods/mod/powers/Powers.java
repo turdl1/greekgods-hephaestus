@@ -48,7 +48,7 @@ public final class Powers {
    public static final Power WINDSTEP = add("windstep", God.HERMES, 8, "Windstep", "hermes:windstep", true, true, DAY,
       "For 30 s you run much faster and jump a little higher.");
    public static final Power WALL_RUN = add("wall_run", God.HERMES, 10, "Wall Run", "hermes:ascension", false, false, 0,
-      "Sprint and jump at a wall to run along it; look away from the wall to drop off. You also take far less fall damage, can dash in mid-air with the sprint key, "
+      "Sprint-jump along a wall to run on it; press jump to kick off (your double jump stays ready) or look away to drop off. Starting a wall run recharges your double jump and air dash. You also take far less fall damage, can dash in mid-air with the sprint key, "
          + "build speed from wall runs and quick jumps, and get a burst of speed when you change direction.");
    // ---- Zeus
    public static final Power STATIC_CHARGE = add("static_charge", God.ZEUS, 6, "Static Charge", "zeus:static_charge", false, false, 0,

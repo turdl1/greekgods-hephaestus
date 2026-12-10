@@ -55,7 +55,7 @@ public final class ModGuide {
          case "minecraft:diamond" -> "Mine Diamond Ore deep underground (most common near y -59). Any iron-tier pickaxe works, including every metal pickaxe from this mod.";
          case "greekgods:silver_ingot" -> "Mine Silver Ore underground (y -64 to 32) with an iron-tier pickaxe, then smelt the Raw Silver in a Blast Furnace "
             + "(usable from Hephaestus Level 2).";
-         case "greekgods:aqua_fortis" -> "Craft 1 Glass Bottle + 1 Iron Ingot + 1 Spider Eye, or put a Glass Bottle in the Brewing Stand's extra slot while it brews.";
+         case "greekgods:aqua_fortis" -> "Put a Glass Bottle in the Brewing Stand's extra (byproduct) slot on the right, then brew any potion: when the brew finishes the bottle has become Aqua Fortis.";
          case "greekgods:fine_silver_ingot" -> "Alloy Forge: 4 Silver Ingots in the grid + 1 Aqua Fortis in the refining-agent slot, plus fuel -> 4 Fine Silver Ingots.";
          case "greekgods:fine_silver_helmet" -> "Craft 5 Fine Silver Ingots in the helmet shape with 1 Refined Diamond in the top middle. Fine Silver comes from the Alloy Forge "
             + "(4 Silver Ingots + 1 Aqua Fortis agent -> 4).";
@@ -182,7 +182,7 @@ public final class ModGuide {
             "Ichor Ore -> Ichor: Furnace."),
          section("Materials",
             "Limestone: Stonecutter, 1 Sandstone -> 4 Limestone.",
-            "Aqua Fortis: crafting table, 1 Glass Bottle + 1 Iron Ingot + 1 Spider Eye. A Glass Bottle in the Brewing Stand's extra slot also becomes Aqua Fortis when a brew finishes.",
+            "Aqua Fortis: put a Glass Bottle in the Brewing Stand's extra (byproduct) slot and brew any potion. The bottle becomes Aqua Fortis when the brew finishes.",
             "Monster Essence: hostile mobs have a 50% chance to drop 1 when killed. Each Looting level can add 1 more.",
             "Fine Silver, Refined Diamond, Bronze, Steel, Electrum: made in the Alloy Forge.",
             "Crystallized Honey, Nectar and Divine Shards are only given by the God Altar."),
@@ -237,42 +237,46 @@ public final class ModGuide {
          section("Athena",
             "Base: steel armor, Spear of Athena, Aegis.",
             "Armor: each piece cuts projectile damage by 5%.",
-            "Full set, Last Stand: below 40% health you gain Resistance II and extra absorption hearts for 8 s (60 s cooldown).",
+            "Full set: whoever hits you is Exposed for 5 s (glows, is weakened and takes 30% more damage from you).",
+            "Last Stand (full set): below 40% health you gain Resistance II, Strength and 4 absorption hearts for 8 s and throw back nearby monsters (45 s cooldown).",
             "Divine Spear: 11 damage, +1 reach, can be thrown and takes trident enchantments.",
             "Divine Aegis: blocking takes 25% less damage (the Aegis 15%). Sworn to Athena, it slows the attackers it blocks."),
          section("Demeter",
             "Base: silver armor, silver hoe.",
             "Armor: each piece slows hunger by 10%.",
-            "Full set, Verdant: Regeneration while standing on grass, farmland or moss in daylight, and nearby crops grow faster.",
+            "Full set, Verdant: whoever hits you is snared by roots (heavy Slowness for 3 s). Regeneration while standing on grass, farmland or moss in daylight, and nearby crops grow faster.",
             "Divine Sickle: right-click a grown crop to harvest and replant a 3x3 area. Counts as Plunder III for crops."),
          section("Hermes",
             "Base: electrum armor.",
             "Armor: each piece makes you 3% faster.",
-            "Full set, Talaria: no fall damage."),
+            "Full set, Talaria: no fall damage, and a 20% chance to dodge any attack completely (with a burst of speed)."),
          section("Zeus",
-            "Base: bronze armor.",
+            "Base: bronze armor, Lightning Rod (Thunderbolt).",
             "Armor: each piece has a 5% chance to shock whoever hits you.",
-            "Full set, Stormborn: lightning can't hurt you, and you are faster in thunderstorms."),
+            "Full set, Stormborn: every attacker is shocked for 2.5 hearts and Charged. In rain: Speed II and Strength. The Thunderbolt recharges twice as fast.",
+            "Thunderbolt: Smithing Table, Ichor Forging Template + Lightning Rod + Divine Shard of Zeus. Right-click to hurl a very fast lightning bolt: 12 damage (16 if the target is in rain), the target is Charged and arcs hit up to 3 nearby monsters. It never leaves your hand and is never used up; it recharges in 2 s (1 s in a thunderstorm or with the full Zeus Divine set)."),
          section("Dionysus",
             "Base: golden armor.",
             "Armor: each piece makes beneficial potions last 5% longer.",
-            "Full set, Maenad: you can't get Poison, Nausea or Hunger."),
+            "Full set, Maenad: whoever hits you is struck by a random ailment, and every kill gives you Strength, Speed and Regeneration for 8 s."),
          section("Poseidon",
             "Base: diamond armor, Trident.",
             "Armor: each piece makes you swim faster.",
-            "Full set, Tideborn: Water Breathing and Dolphin's Grace while in water.",
+            "Full set, Tideborn: a wave hurls back whoever hits you up close. In water or rain: Dolphin's Grace, Regeneration and Resistance.",
             "Divine Trident: 11 damage, +1 reach, takes trident enchantments and hits harder when thrown."),
          section("Hades",
             "Base: netherite armor, netherite sword.",
             "Helm of Darkness: invisible while sneaking. Each piece cuts fire damage by 10%.",
-            "Full set, Lord of the Dead: undead stop hunting you.",
+            "Full set, Lord of the Dead: whoever hits you withers and you drain a heart from them. Undead stop hunting you.",
             "Bident: 11 damage, +1 reach, takes trident enchantments and hits harder when thrown.")
       )));
       List<Section> enchanting = new ArrayList<>();
       enchanting.add(section("Enchanting",
          "Any enchantment can be put on an item, but its rank is capped by your Athena level: rank II needs Athena Level 2, rank III Level 3 and so on.",
          "Items hold a limited number of enchantments: 2 at first, 3 from Athena Level 2, 4 from Level 4, 5 from Level 6 and any number from Level 7.",
-         "Every enchantment already on an item makes adding another one at the Anvil cost more levels.",
+         "Enchanting costs more than usual: the Enchanting Table takes 3, 6 or 9 levels, and 5, 10 or 15 when it offers an enchantment that adds damage "
+            + "(Critical Chance, Wall Slam, Smite, Sweeping Edge, Power, Split Shot, Piercing, Afterburn).",
+         "At the Anvil, damage enchantments cost the most, and every enchantment already on an item makes adding another one cost more levels.",
          "Flame and Fire Aspect are replaced by Afterburn, which works on melee weapons, bows and crossbows.",
          "Enchantments not listed in this book no longer exist."));
       for (int tier = 1; tier <= 6; tier++) {
@@ -289,7 +293,7 @@ public final class ModGuide {
       chapters.add(new Chapter("Enchanting", enchanting));
       chapters.add(new Chapter("Brewing", List.of(
          section("Brewing Stand",
-            "The Brewing Stand has an extra slot on the right. A Glass Bottle there becomes Aqua Fortis each time a brew finishes."),
+            "The Brewing Stand has an extra (byproduct) slot on the right. It starts empty: put a Glass Bottle in it yourself and the bottle becomes Aqua Fortis when the brew finishes. This is the only way to make Aqua Fortis."),
          section("Poisons",
             "Styx Water: brew Monster Essence into a Water Bottle.",
             "Fire Poison: Styx Water + Magma Cream. Venom: Styx Water + Spider Eye. Crippling Poison: Styx Water + Cobweb. "
@@ -309,9 +313,9 @@ public final class ModGuide {
             "Fabric: 4 Cotton -> 1 Fabric."),
          section("Golden Apple Tree",
             "Golden Apple Sapling: Gold Block in the corners, Golden Apples on the sides, Oak Sapling in the centre.",
-            "Plant it on dirt or grass. It grows slowly (Bone Meal helps) into a tree with Golden Apple Leaves.",
-            "Leaves ripen over time. Right-click a ripe leaf to pick a Golden Apple.",
-            "The leaves decay like oak leaves and sometimes drop a Golden Apple; a ripe leaf always does. Shears collect them."),
+            "It can ONLY be planted on Ichor-Infused Soil (or Ichor Farmland): use Ichor on farmland, and break or trample the Ichor Farmland to get the soil. It grows slowly (Bone Meal helps) into a tree with Golden Apple Leaves.",
+            "Leaves ripen slowly (about two hours of play each). Right-click a ripe leaf to pick a Golden Apple.",
+            "The leaves decay like oak leaves and drop a Golden Apple as rarely as oak leaves drop apples (Plunder raises the chance). Shears collect them."),
          section("Baking",
             "Flour: 1 Wheat. Dough: 2 Flour + 1 Water Bucket -> 2 Dough. Bread: smelt Dough.",
             "Cake: 3 Milk Buckets, Sugar, Egg, Sugar, 3 Flour. Chocolate Cake: 3 Milk Buckets, Sugar, Flour, Sugar, Cocoa Beans, Egg, Cocoa Beans.",

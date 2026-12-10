@@ -206,9 +206,14 @@ public final class PoseidonPowers {
          }
       }
 
-      if (pieces == 4 && player.isTouchingWater() && PlayerProgressionSync.get(player).hasFlag("divine_shard_poseidon:unlocked")) {
-         player.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 60, 0, true, false, true));
+      // Full set (Tideborn): in water or rain, Dolphin's Grace, Regeneration and Resistance. (The wave against attackers is in SetBonuses.)
+      if (pieces == 4 && (player.isTouchingWater() || ZeusPowers.rainingOn(player)) && PlayerProgressionSync.get(player).hasFlag("divine_shard_poseidon:unlocked")) {
          player.addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 60, 0, true, false, true));
+         StatusEffectInstance regen = player.getStatusEffect(StatusEffects.REGENERATION);
+         if (regen == null || regen.getDuration() < 40) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 80, 0, true, false, true));
+         }
+         player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0, true, false, true));
       }
    }
 }

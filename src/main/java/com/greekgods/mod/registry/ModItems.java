@@ -202,8 +202,12 @@ public final class ModItems {
    public static final Item BIDENT = register(
       "bident",
       new com.greekgods.mod.athena.AthenaSpearItem(
-         settings("bident").maxDamage(2000).enchantable(18).repairable(Items.NETHERITE_SCRAP).rarity(net.minecraft.util.Rarity.EPIC), 11.0F, 3.0F
+         settings("bident").fireproof().maxDamage(2000).enchantable(18).repairable(Items.NETHERITE_SCRAP).rarity(net.minecraft.util.Rarity.EPIC), 11.0F, 3.0F
       )
+   );
+   /** Zeus' Thunderbolt: thrown, never used up, recharges. */
+   public static final Item THUNDERBOLT = register(
+      "thunderbolt", new com.greekgods.mod.zeus.ThunderboltItem(settings("thunderbolt").maxCount(1).fireproof().rarity(net.minecraft.util.Rarity.EPIC))
    );
    public static final Map<MaterialSystem.Material, Map<String, Item>> METAL_GEAR = registerMetalGear();
 
